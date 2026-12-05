@@ -1,7 +1,7 @@
 # Paddle checkout launcher
 
 Date: 2026-12-05
-Status: approved design, not implemented
+Status: revised after review, not implemented
 
 ## Goal
 
@@ -13,11 +13,13 @@ The other thread owns webhooks and access. This page is frontend only.
 
 Documented overlay journey ([overlay checkout](https://developer.paddle.com/concepts/sell/overlay-checkout.md), [build an overlay checkout](https://developer.paddle.com/build/checkout/build-overlay-checkout.md)):
 
-1. The page loads Paddle.js and initializes it with a client-side token.
-2. A button calls `Paddle.Checkout.open()` with one price ID and quantity 1.
+1. The page loads Paddle.js and initializes it with a client-side token. Initialization only prepares the library. It draws no plans and no payment form.
+2. A button on our page calls `Paddle.Checkout.open()` with one price ID and quantity 1. That call is what opens the payment modal. Paddle has no catalog widget that lists Standart and Premium for us.
 3. Paddle opens a modal on top of the page. With the one-page variant, that modal asks for email, country, postal code where required, and payment on a single screen. Paddle also shows the line items and the total, including tax.
 4. The customer pays inside that modal. Paddle shows its own success screen and emails the receipt.
 5. Paddle creates the subscription. Granting access happens from the webhook, not from this page.
+
+Our page draws the subscription choice: four buttons, or one summary when the URL already names a plan and cycle. Paddle draws the payment modal after a button click. The one exception is `?_ptxn=txn_...`: after initialization, Paddle.js opens that existing transaction by itself. That link still does not render a plan picker.
 
 Colors, logo, and checkout styling stay in the Paddle dashboard under Checkout configuration. This page does not restyle the modal.
 
@@ -114,14 +116,26 @@ Checkout shows “Something went wrong” when the default payment link is missi
 
 ## Verification
 
-Run `npm run lint`.
+Run `npm run lint`. Then validate the page with the running-qa-demo workflow. Do not submit a card payment. The pass condition is that a real client-side token lets Paddle.js open the overlay.
 
-With the dev server:
+Create the token in the same Paddle environment as the price IDs before starting the dev server. Use the Paddle CLI when it is already logged in:
 
-- `/checkout` shows four buttons and does not open the overlay by itself.
-- `/checkout?plan=premium&cycle=monthly` shows one Premium monthly summary. The button opens the overlay. The page underneath stays put when the overlay closes.
-- `/checkout?plan=nope` shows the four buttons.
-- A missing token shows `Ödeme şu an açılamıyor.` and does not throw.
-- A URL with `_ptxn` does not call `Checkout.open()` from our code.
+```bash
+paddle --environment sandbox client-tokens create --json '{"name": "MobilyaPlan checkout"}' --jq '.data.token'
+```
 
-Take a card payment only when `PUBLIC_PADDLE_ENV=sandbox`, using Paddle’s test card `4242 4242 4242 4242`, any future expiry, and security code `100`. Do not complete a live charge as a test. Confirm the overlay success screen appears. Access to the product is out of scope for that check.
+Drop `--environment sandbox` only when the price IDs are live. Put the token in `.env` as `PUBLIC_PADDLE_CLIENT_TOKEN` and set `PUBLIC_PADDLE_ENV` to match. Do not print the token, commit it, or copy it into the QA notes. If the CLI is not logged in, stop and ask for `paddle login` rather than pasting a key into chat.
+
+Capture evidence under `artifacts/<branch-slug>/`, with `/` in the branch name replaced by `-`. Add `artifacts/` to `$(git rev-parse --git-path info/exclude)` when it is not already ignored. Do not edit `.gitignore` and do not commit the screenshots.
+
+This is a new screen. The pricing section is the current entry point.
+
+| Case | Before | After |
+| --- | --- | --- |
+| Subscription selection | Landing page `#fiyatlandirma` at 1440×900. Overlay is absent because this page does not load Paddle. | `http://localhost:3000/checkout` at 1440×900. Four plan buttons are visible. The overlay is still closed. Initialization alone must not open it. |
+| Payment modal | Same `/checkout` frame, overlay closed. | Same URL and viewport after clicking one plan button. Paddle’s overlay is open over the page. |
+| Named plan | `http://localhost:3000/checkout?plan=premium&cycle=monthly` before the click. One Premium monthly summary. | Same URL after `Ödemeye geç`. The overlay is open for that price. |
+
+Write `artifacts/<branch-slug>/README.md` with only `# QA Demo: <branch>`, `## How to Reproduce`, and `## Evidence`. The evidence table uses those three cases and local image links. Omit the token from the README. There is no open pull request for this work until one exists; when a PR is open, append `## QA Evidence` with visible `_Upload:_` paths and do not embed the images.
+
+Two checks stay outside the screenshots. With no token, `/checkout` shows `Ödeme şu an açılamıyor.` and does not throw. A URL that includes `_ptxn` does not call `Checkout.open()` from our code. Do not invent a transaction id for the demo.
