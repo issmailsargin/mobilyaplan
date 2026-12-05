@@ -19,7 +19,7 @@ Documented overlay journey ([overlay checkout](https://developer.paddle.com/conc
 4. The customer pays inside that modal. Paddle shows its own success screen and emails the receipt.
 5. Paddle creates the subscription. Granting access happens from the webhook, not from this page.
 
-Our page draws the subscription choice: four buttons, or one summary when the URL already names a plan and cycle. Paddle draws the payment modal after a button click. The one exception is `?_ptxn=txn_...`: after initialization, Paddle.js opens that existing transaction by itself. That link still does not render a plan picker.
+The checkout page copies the pricing block on `https://www.mobilyaplan.app/#fiyatlandirma`. White page, Plus Jakarta Sans, JetBrains Mono for the small labels, a light Standart card, and a black CNC Post card with the amber “En çok tercih edilen” badge. An Aylık / Yıllık control sits above the cards. The plan in the URL is the selected card. **Ödemeye geç** on that card calls `Checkout.open()` for its price. Paddle draws the payment modal. The one exception is `?_ptxn=txn_...`: after initialization, Paddle.js opens that existing transaction by itself, and the cards are not shown.
 
 Colors, logo, and checkout styling stay in the Paddle dashboard under Checkout configuration. This page does not restyle the modal.
 
@@ -77,11 +77,18 @@ Do not pass `customer`. The customer types their email in the overlay. A later c
 
 ### Which checkout opens
 
-Read the query string in the browser.
+Read the query string in the browser. Compare `plan` and `cycle` case-insensitively.
 
-- `_ptxn` is present: do not call `Checkout.open()`. Show `Ödeme penceresi açılıyor.` Paddle.js opens the transaction from the query parameter.
-- `_ptxn` is absent and both `plan` and `cycle` match the catalog, compared case-insensitively: show the Turkish plan name (`Standart` or `Premium`), the cycle (`Aylık` or `Yıllık`), the formatted catalog amount, and one button labeled `Ödemeye geç`. The click calls `Checkout.open()` with that price.
-- Anything else, including a missing or unknown `plan` or `cycle`: show four buttons, one per catalog row, each labeled with plan, cycle, and amount. Each button opens its own price. Do not guess a price for a broken query.
+- `_ptxn` is present: do not render the plan plate and do not call `Checkout.open()`. Show `Ödeme penceresi açılıyor.` Paddle.js opens the transaction from the query parameter.
+- Otherwise show both plans and the cycle toggle. `plan=standart` or `plan=premium` starts selected. An unknown or missing plan starts with nothing selected, and **Ödemeye geç** stays disabled until the visitor picks one. `cycle=monthly` or `cycle=annual` sets the toggle. A missing or unknown cycle starts on `annual`.
+- **Ödemeye geç** calls `Checkout.open()` with the selected price, quantity 1, and `customData: { plan, cycle }`. Changing the plan or the cycle does not open the overlay. Only the button does.
+
+The two pricing buttons on the landing page open this page instead of the product app:
+
+- Standart Sürümü Başlat → `/checkout?plan=standart&cycle=annual`
+- CNC Sürümünü Başlat → `/checkout?plan=premium&cycle=annual`
+
+Remove the “Kredi kartı gerekmez” line under those two buttons. The WhatsApp quote block stays.
 
 Every launcher button stays disabled until `initializePaddle` resolves. A rejected init shows `Ödeme penceresi açılamadı. Lütfen tekrar deneyin.`
 
@@ -97,7 +104,6 @@ Every launcher button stays disabled until `initializePaddle` resolves. A reject
 
 ## Left unchanged
 
-- Pricing card links on the landing page. They still go to the product app.
 - No `/checkout/success` route.
 - No login redirect, cookie read, or `localStorage` read.
 - No `@paddle/paddle-node-sdk`, no webhook route, and no subscription database.
@@ -132,7 +138,7 @@ This is a new screen. The pricing section is the current entry point.
 
 | Case | Before | After |
 | --- | --- | --- |
-| Subscription selection | Landing page `#fiyatlandirma` at 1440×900. Overlay is absent because this page does not load Paddle. | `http://localhost:3000/checkout` at 1440×900. Four plan buttons are visible. The overlay is still closed. Initialization alone must not open it. |
+| Subscription selection | Landing page `#fiyatlandirma` at 1440×900. The two plan cards are visible and their buttons still leave the page. | `http://localhost:3000/checkout?plan=premium&cycle=annual` at 1440×900. The same two cards are visible, CNC Post is selected, and the overlay is still closed. |
 | Payment modal | Same `/checkout` frame, overlay closed. | Same URL and viewport after clicking one plan button. Paddle’s overlay is open over the page. |
 | Named plan | `http://localhost:3000/checkout?plan=premium&cycle=monthly` before the click. One Premium monthly summary. | Same URL after `Ödemeye geç`. The overlay is open for that price. |
 
