@@ -9,7 +9,7 @@
     "preview": "astro preview --port 3000 --host",
     "clean": "rm -rf dist .astro",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test src/config/paddleCatalog.test.ts"
+    "test": "node --import tsx --test src/config/paddleCatalog.test.ts src/config/paddleClient.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",
