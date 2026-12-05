@@ -1,6 +1,7 @@
 node_modules/
 build/
 dist/
+.worktrees/
 .astro/
 coverage/
 .DS_Store
