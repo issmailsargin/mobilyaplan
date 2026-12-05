@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ctaLinkProps, showNoCardNeeded } from '../config/pricingLinks';
 import { getProductUrl } from '../config/urls';
 
 interface PricingSectionProps {
@@ -10,6 +11,9 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
   const { t, language, getWhatsAppUrl } = useLanguage();
   const isTr = language === 'tr';
   const brandUrl = getProductUrl(language);
+  const standardLink = ctaLinkProps(language, 'standart', brandUrl);
+  const cncLink = ctaLinkProps(language, 'premium', brandUrl);
+  const noCardNeeded = showNoCardNeeded(language);
 
   const standardPlan = t.pricing.plans.standard;
   const cncPlan = t.pricing.plans.cnc;
@@ -97,18 +101,18 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
             {/* Card Action Button */}
             <div className="pt-8 mt-8 border-t border-zinc-100 space-y-3">
               <a
-                href={brandUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...standardLink}
                 className="w-full py-4 rounded-xl font-extrabold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer text-center bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border border-zinc-300"
               >
                 <span>{standardPlan.cta}</span>
                 <i className="fa-solid fa-arrow-right text-xs"></i>
               </a>
 
-              <p className="text-center text-xs text-zinc-500 font-mono">
-                {t.pricing.noCardNeeded}
-              </p>
+              {noCardNeeded ? (
+                <p className="text-center text-xs text-zinc-500 font-mono">
+                  {t.pricing.noCardNeeded}
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -169,18 +173,18 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
             {/* Card Action Button */}
             <div className="pt-8 mt-8 border-t border-zinc-800 space-y-3">
               <a
-                href={brandUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...cncLink}
                 className="w-full py-4 rounded-xl font-black text-xs sm:text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center bg-white hover:bg-zinc-100 text-zinc-900"
               >
                 <span>{cncPlan.cta}</span>
                 <i className="fa-solid fa-arrow-right text-xs"></i>
               </a>
 
-              <p className="text-center text-xs text-zinc-400 font-mono">
-                {t.pricing.noCardNeeded}
-              </p>
+              {noCardNeeded ? (
+                <p className="text-center text-xs text-zinc-400 font-mono">
+                  {t.pricing.noCardNeeded}
+                </p>
+              ) : null}
             </div>
           </div>
 
