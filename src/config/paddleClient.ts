@@ -52,14 +52,27 @@ export function paddleInitOptions(
   };
 }
 
-export function checkoutOpenArgs(input: { priceId: string; plan: PlanKey; cycle: CycleKey }): {
+export type CheckoutOpenArgs = {
   items: Array<{ priceId: string; quantity: number }>;
-  customData: { plan: PlanKey; cycle: CycleKey };
-} {
-  return {
+  customData: { plan: PlanKey; cycle: CycleKey; email?: string };
+  customer?: { email: string };
+};
+
+export function checkoutOpenArgs(input: {
+  priceId: string;
+  plan: PlanKey;
+  cycle: CycleKey;
+  email?: string | null;
+}): CheckoutOpenArgs {
+  const args: CheckoutOpenArgs = {
     items: [{ priceId: input.priceId, quantity: 1 }],
     customData: { plan: input.plan, cycle: input.cycle },
   };
+  if (input.email) {
+    args.customData = { ...args.customData, email: input.email };
+    args.customer = { email: input.email };
+  }
+  return args;
 }
 
 export function createPaddleLoader(
@@ -96,10 +109,7 @@ export function applyCheckoutEvent(eventName: string | undefined, dev: boolean):
 
 export function isCheckoutOpener(value: unknown): value is {
   Checkout: {
-    open: (args: {
-      items: Array<{ priceId: string; quantity: number }>;
-      customData: { plan: PlanKey; cycle: CycleKey };
-    }) => void;
+    open: (args: CheckoutOpenArgs) => void;
   };
 } {
   if (typeof value !== 'object' || value === null) return false;

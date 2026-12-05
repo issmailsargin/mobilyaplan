@@ -49,6 +49,24 @@ test('checkout open args are one price, quantity 1, and custom data', () => {
     items: [{ priceId: 'pri_example', quantity: 1 }],
     customData: { plan: 'premium', cycle: 'monthly' },
   });
+  assert.deepEqual(checkoutOpenArgs({
+    priceId: 'pri_example',
+    plan: 'premium',
+    cycle: 'monthly',
+    email: 'buyer@example.com',
+  }), {
+    items: [{ priceId: 'pri_example', quantity: 1 }],
+    customData: { plan: 'premium', cycle: 'monthly', email: 'buyer@example.com' },
+    customer: { email: 'buyer@example.com' },
+  });
+  const withoutEmail = checkoutOpenArgs({
+    priceId: 'pri_example',
+    plan: 'standart',
+    cycle: 'annual',
+    email: null,
+  });
+  assert.equal('customer' in withoutEmail, false);
+  assert.equal('email' in withoutEmail.customData, false);
 });
 
 test('the loader calls initialize once and keeps the latest callback', async () => {
