@@ -59,6 +59,24 @@ test('checkout open args are one price, quantity 1, and custom data', () => {
     customData: { plan: 'premium', cycle: 'monthly', email: 'buyer@example.com' },
     customer: { email: 'buyer@example.com' },
   });
+  const blankEmail = checkoutOpenArgs({
+    priceId: 'pri_example',
+    plan: 'standart',
+    cycle: 'annual',
+    email: '   ',
+  });
+  assert.equal('customer' in blankEmail, false);
+  assert.equal('email' in blankEmail.customData, false);
+
+  const trimmedEmail = checkoutOpenArgs({
+    priceId: 'pri_example',
+    plan: 'standart',
+    cycle: 'annual',
+    email: '  buyer@example.com  ',
+  });
+  assert.deepEqual(trimmedEmail.customer, { email: 'buyer@example.com' });
+  assert.equal(trimmedEmail.customData.email, 'buyer@example.com');
+
   const withoutEmail = checkoutOpenArgs({
     priceId: 'pri_example',
     plan: 'standart',

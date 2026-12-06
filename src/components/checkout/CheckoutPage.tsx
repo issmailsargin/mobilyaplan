@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { initializePaddle } from '@paddle/paddle-js';
-import { findPrice, formatTry, readCheckoutQuery, type CycleKey, type PlanKey } from '../../config/paddleCatalog';
+import { buildGoogleLoginUrl, fetchCheckoutIdentity } from '../../config/authSession';
+import {
+  findPrice,
+  formatTry,
+  PADDLE_CATALOG,
+  readCheckoutQuery,
+  resolveCatalog,
+  type CatalogPrice,
+  type CycleKey,
+  type PlanKey,
+} from '../../config/paddleCatalog';
 import {
   applyCheckoutEvent,
   checkoutOpenArgs,
@@ -13,13 +23,23 @@ import { translations } from '../../i18n/translations';
 import {
   canLaunchCheckout,
   cardActionLabel,
+  resolveUnauthenticatedAction,
+  shouldAutoOpenCheckout,
   shouldCallCheckoutOpen,
   shouldRenderPlanCards,
   statusMessage,
+  type AuthPhase,
   type CheckoutPhase,
 } from './checkoutState';
 
 const loadPaddle = createPaddleLoader((options) => initializePaddle(options));
+let claimedLaunchKey: string | null = null;
+
+function claimLaunch(search: string): boolean {
+  if (claimedLaunchKey === search) return false;
+  claimedLaunchKey = search;
+  return true;
+}
 
 const pricing = translations.tr.pricing;
 
@@ -35,11 +55,16 @@ export default function CheckoutPage() {
   const [selected, setSelected] = useState<PlanKey | null>(null);
   const [cycle, setCycle] = useState<CycleKey>('annual');
   const [phase, setPhase] = useState<CheckoutPhase>('loading');
+  const [authPhase, setAuthPhase] = useState<AuthPhase>('checking');
+  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<readonly CatalogPrice[]>(PADDLE_CATALOG);
   const [eventMessage, setEventMessage] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const paddleRef = useRef<Opener | null>(null);
 
   useEffect(() => {
-    const nextQuery = readCheckoutQuery(window.location.search);
+    const nextSearch = window.location.search;
+    const nextQuery = readCheckoutQuery(nextSearch);
     setQuery(nextQuery);
     setSelected(nextQuery.plan);
     setCycle(nextQuery.cycle);
@@ -49,54 +74,132 @@ export default function CheckoutPage() {
       token: import.meta.env.PUBLIC_PADDLE_CLIENT_TOKEN,
       environment: import.meta.env.PUBLIC_PADDLE_ENV,
     });
-    if (!env.ok) {
-      setPhase('unavailable');
-      return;
-    }
+    const catalogResult = env.ok
+      ? resolveCatalog(env.environment, {
+          standardMonthly: import.meta.env.PUBLIC_PADDLE_PRICE_STANDARD_MONTHLY,
+          standardAnnual: import.meta.env.PUBLIC_PADDLE_PRICE_STANDARD_ANNUAL,
+          premiumMonthly: import.meta.env.PUBLIC_PADDLE_PRICE_PREMIUM_MONTHLY,
+          premiumAnnual: import.meta.env.PUBLIC_PADDLE_PRICE_PREMIUM_ANNUAL,
+        })
+      : ({ ok: false } as const);
 
     let cancelled = false;
-    setPhase('loading');
-    loadPaddle(paddleInitOptions(env.token, env.environment, (event) => {
-      const effect = applyCheckoutEvent(event.name, import.meta.env.DEV);
-      if (effect.warn) console.warn(event.name ?? 'checkout.warning');
-      if (effect.message) setEventMessage(effect.message);
-    }))
-      .then((paddle) => {
-        if (cancelled) return;
-        if (!isCheckoutOpener(paddle)) {
-          paddleRef.current = null;
+
+    function initPaddle(checkoutEmail: string | null) {
+      if (!env.ok || !catalogResult.ok) {
+        if (catalogResult.ok) {
+          setCatalog(catalogResult.catalog);
+        }
+        setPhase('unavailable');
+        return;
+      }
+
+      setCatalog(catalogResult.catalog);
+      setPhase('loading');
+      loadPaddle(paddleInitOptions(env.token, env.environment, (event) => {
+        const effect = applyCheckoutEvent(event.name, import.meta.env.DEV);
+        if (effect.warn) console.warn(event.name ?? 'checkout.warning');
+        if (effect.message) setEventMessage(effect.message);
+      }))
+        .then((paddle) => {
+          if (cancelled) return;
+          if (!isCheckoutOpener(paddle)) {
+            paddleRef.current = null;
+            setPhase('failed');
+            return;
+          }
+          paddleRef.current = paddle;
+          setPhase('ready');
+          const canAutoOpen = shouldAutoOpenCheckout({
+            launch: nextQuery.launch,
+            transactionId: nextQuery.transactionId,
+            phase: 'ready',
+            plan: nextQuery.plan,
+            alreadyOpened: false,
+            authPhase: 'authenticated',
+          });
+          if (canAutoOpen && nextQuery.plan && checkoutEmail && claimLaunch(nextSearch)) {
+            const price = findPrice(nextQuery.plan, nextQuery.cycle, catalogResult.catalog);
+            paddle.Checkout.open(checkoutOpenArgs({
+              priceId: price.priceId,
+              plan: nextQuery.plan,
+              cycle: nextQuery.cycle,
+              email: checkoutEmail,
+            }));
+          }
+        })
+        .catch(() => {
+          if (cancelled) return;
           setPhase('failed');
+        });
+    }
+
+    async function bootstrap() {
+      if (nextQuery.transactionId) {
+        setVerifiedEmail(null);
+        setAuthPhase('authenticated');
+        initPaddle(null);
+        return;
+      }
+
+      setVerifiedEmail(null);
+      setAuthPhase('checking');
+      const identity = await fetchCheckoutIdentity();
+      if (cancelled) return;
+
+      if (identity.status === 'unauthenticated') {
+        const action = resolveUnauthenticatedAction({
+          transactionId: null,
+          authError: nextQuery.authError,
+        });
+        if (action === 'redirect') {
+          setAuthPhase('redirecting');
+          window.location.assign(buildGoogleLoginUrl(nextSearch));
           return;
         }
-        paddleRef.current = paddle;
-        setPhase('ready');
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setPhase('failed');
-      });
+        setAuthPhase('auth_required');
+        return;
+      }
+
+      if (identity.status === 'error') {
+        setAuthPhase('error');
+        return;
+      }
+
+      setVerifiedEmail(identity.email);
+      setAuthPhase('authenticated');
+      initPaddle(identity.email);
+    }
+
+    void bootstrap();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retryCount]);
 
   if (!mounted) {
     return <main className="min-h-screen bg-white" />;
   }
 
-  const message = statusMessage({
-    phase,
-    transactionId: query.transactionId,
-    eventMessage,
-  });
-  const showCards = shouldRenderPlanCards(query.transactionId);
+  const loginUrl = buildGoogleLoginUrl(window.location.search);
+  const message = authPhase === 'authenticated'
+    ? statusMessage({
+        phase,
+        transactionId: query.transactionId,
+        eventMessage,
+      })
+    : null;
+  const showCards = authPhase === 'authenticated' && shouldRenderPlanCards(query.transactionId);
 
   function onCycle(next: CycleKey) {
     setCycle(next);
   }
 
   function onCardAction(plan: PlanKey) {
+    if (authPhase !== 'authenticated' || !verifiedEmail) {
+      return;
+    }
     if (selected !== plan) {
       setSelected(plan);
       return;
@@ -106,20 +209,29 @@ export default function CheckoutPage() {
       phase,
       isSelected: true,
       userClickedLaunch: true,
+      authPhase,
     })) {
       return;
     }
-    const price = findPrice(plan, cycle);
+    const price = findPrice(plan, cycle, catalog);
     paddleRef.current?.Checkout.open(checkoutOpenArgs({
       priceId: price.priceId,
       plan,
       cycle,
+      email: verifiedEmail,
     }));
   }
 
   return (
     <main className="py-16 lg:py-24 bg-white text-zinc-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a
+          href="/"
+          className="mb-8 inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-xs font-mono font-bold text-zinc-900 hover:bg-zinc-200"
+        >
+          <i className="fa-solid fa-arrow-left text-xs"></i>
+          <span>Ana sayfa</span>
+        </a>
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-300 text-zinc-800 text-xs font-mono font-bold uppercase tracking-wider">
             <i className="fa-solid fa-lock text-zinc-700"></i>
@@ -133,6 +245,76 @@ export default function CheckoutPage() {
             Seçili planın ödemesi Paddle penceresinde açılır. Kart bilgisi burada sorulmaz.
           </p>
         </div>
+
+        {authPhase === 'authenticated' && verifiedEmail ? (
+          <div className="mb-6 flex justify-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-xs font-mono font-bold text-emerald-900">
+              <i className="fa-solid fa-circle-user text-emerald-700"></i>
+              <span>Ödeme hesabı: {verifiedEmail}</span>
+            </div>
+          </div>
+        ) : null}
+
+        {authPhase === 'checking' || authPhase === 'redirecting' ? (
+          <div className="max-w-lg mx-auto rounded-3xl border border-zinc-200 bg-zinc-50 p-8 text-center space-y-4">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white">
+              <i className="fa-solid fa-spinner fa-spin"></i>
+            </div>
+            <p role="status" className="text-sm font-mono font-bold text-zinc-900">
+              {authPhase === 'checking'
+                ? 'Oturum kontrol ediliyor...'
+                : 'Google hesabınızla giriş sayfasına yönlendiriliyorsunuz...'}
+            </p>
+            {authPhase === 'redirecting' ? (
+              <a
+                href={loginUrl}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-xs font-mono font-bold text-white hover:bg-zinc-800"
+              >
+                <span>Google ile giriş yap</span>
+                <i className="fa-solid fa-arrow-right text-xs"></i>
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+
+        {authPhase === 'auth_required' ? (
+          <div className="max-w-lg mx-auto rounded-3xl border border-zinc-200 bg-zinc-50 p-8 text-center space-y-5">
+            <p role="status" className="text-sm font-mono font-bold text-zinc-900">
+              Ödemeye devam etmek için Google hesabınızla giriş yapmanız gerekiyor.
+            </p>
+            <a
+              href={loginUrl}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-xs font-mono font-bold text-white hover:bg-zinc-800"
+            >
+              <i className="fa-brands fa-google text-xs"></i>
+              <span>Google ile giriş yap</span>
+            </a>
+          </div>
+        ) : null}
+
+        {authPhase === 'error' ? (
+          <div className="max-w-lg mx-auto rounded-3xl border border-red-200 bg-red-50 p-8 text-center space-y-5">
+            <p role="status" className="text-sm font-mono font-bold text-red-900">
+              Oturum doğrulanamadı. Lütfen sayfayı yenileyin veya tekrar giriş yapın.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setRetryCount((count) => count + 1)}
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 text-xs font-mono font-bold text-zinc-900 hover:bg-zinc-100 cursor-pointer"
+              >
+                <span>Tekrar dene</span>
+              </button>
+              <a
+                href={loginUrl}
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-3 text-xs font-mono font-bold text-white hover:bg-zinc-800"
+              >
+                <i className="fa-brands fa-google text-xs"></i>
+                <span>Google ile giriş yap</span>
+              </a>
+            </div>
+          </div>
+        ) : null}
 
         {message ? (
           <p role="status" className="mb-8 text-center text-sm font-mono text-zinc-700">
@@ -169,6 +351,8 @@ export default function CheckoutPage() {
                 selected={selected === 'standart'}
                 cycle={cycle}
                 phase={phase}
+                authPhase={authPhase}
+                catalog={catalog}
                 onAction={onCardAction}
               />
               <PlanCard
@@ -177,6 +361,8 @@ export default function CheckoutPage() {
                 selected={selected === 'premium'}
                 cycle={cycle}
                 phase={phase}
+                authPhase={authPhase}
+                catalog={catalog}
                 onAction={onCardAction}
               />
             </div>
@@ -193,6 +379,8 @@ function PlanCard({
   selected,
   cycle,
   phase,
+  authPhase,
+  catalog,
   onAction,
 }: {
   plan: PlanKey;
@@ -200,11 +388,13 @@ function PlanCard({
   selected: boolean;
   cycle: CycleKey;
   phase: CheckoutPhase;
+  authPhase: AuthPhase;
+  catalog: readonly CatalogPrice[];
   onAction: (plan: PlanKey) => void;
 }) {
   const source = plan === 'standart' ? pricing.plans.standard : pricing.plans.cnc;
-  const price = findPrice(plan, cycle);
-  const actionDisabled = selected && !canLaunchCheckout(phase, true);
+  const price = findPrice(plan, cycle, catalog);
+  const actionDisabled = selected && !canLaunchCheckout(phase, true, authPhase);
   const assurance = assuranceLine(plan, cycle);
   const shell = tone === 'light'
     ? 'rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 relative shadow-md bg-white border border-zinc-200 hover:border-zinc-300'

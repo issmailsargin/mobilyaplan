@@ -68,9 +68,10 @@ export function checkoutOpenArgs(input: {
     items: [{ priceId: input.priceId, quantity: 1 }],
     customData: { plan: input.plan, cycle: input.cycle },
   };
-  if (input.email) {
-    args.customData = { ...args.customData, email: input.email };
-    args.customer = { email: input.email };
+  const email = input.email?.trim() ?? '';
+  if (email) {
+    args.customData = { ...args.customData, email };
+    args.customer = { email };
   }
   return args;
 }
