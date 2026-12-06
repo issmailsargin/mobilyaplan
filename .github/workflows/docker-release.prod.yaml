@@ -75,10 +75,21 @@ jobs:
           payload=$(printf '{"applicationId":"%s"}' "${{ env.APP_ID_INTRO_PROD }}")
           code=$(curl -sS --location --max-time 60 \
             -o /tmp/dokploy-deploy.json -w '%{http_code}' \
+            -A 'mobilyaplan-intro-deploy' \
             "${{ env.DOKPLOY_DEVOPS_DOMAIN }}/api/application.deploy" \
             -H "x-api-key: $DOKPLOY_API_KEY" \
             -H 'Content-Type: application/json' \
             --data "$payload")
+          if [ "$code" = "429" ]; then
+            sleep 5
+            code=$(curl -sS --location --max-time 60 \
+              -o /tmp/dokploy-deploy.json -w '%{http_code}' \
+              -A 'mobilyaplan-intro-deploy' \
+              "${{ env.DOKPLOY_DEVOPS_DOMAIN }}/api/application.deploy" \
+              -H "x-api-key: $DOKPLOY_API_KEY" \
+              -H 'Content-Type: application/json' \
+              --data "$payload")
+          fi
           case "$code" in
             2*)
               echo "OK ${{ env.APP_ID_INTRO_PROD }} (HTTP $code)"
