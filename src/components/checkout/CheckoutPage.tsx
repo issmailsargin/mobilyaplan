@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { initializePaddle } from '@paddle/paddle-js';
-import { buildGoogleLoginUrl, fetchCheckoutIdentity } from '../../config/authSession';
+import {
+  buildGoogleLoginUrl,
+  fetchCheckoutIdentity,
+  logoutSession,
+  type AuthenticatedIdentity,
+} from '../../config/authSession';
+import { displayNameFromIdentity } from '../profile/profileState';
 import {
   findPrice,
   formatTry,
@@ -57,9 +63,12 @@ export default function CheckoutPage() {
   const [phase, setPhase] = useState<CheckoutPhase>('loading');
   const [authPhase, setAuthPhase] = useState<AuthPhase>('checking');
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [verifiedIdentity, setVerifiedIdentity] = useState<AuthenticatedIdentity | null>(null);
   const [catalog, setCatalog] = useState<readonly CatalogPrice[]>(PADDLE_CATALOG);
   const [eventMessage, setEventMessage] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
   const paddleRef = useRef<Opener | null>(null);
 
   useEffect(() => {
@@ -137,12 +146,16 @@ export default function CheckoutPage() {
     async function bootstrap() {
       if (nextQuery.transactionId) {
         setVerifiedEmail(null);
+        setVerifiedIdentity(null);
+        setJustLoggedOut(false);
         setAuthPhase('authenticated');
         initPaddle(null);
         return;
       }
 
       setVerifiedEmail(null);
+      setVerifiedIdentity(null);
+      setJustLoggedOut(false);
       setAuthPhase('checking');
       const identity = await fetchCheckoutIdentity();
       if (cancelled) return;
@@ -166,7 +179,9 @@ export default function CheckoutPage() {
         return;
       }
 
+      const { status: _ignored, ...profile } = identity;
       setVerifiedEmail(identity.email);
+      setVerifiedIdentity(profile);
       setAuthPhase('authenticated');
       initPaddle(identity.email);
     }
@@ -222,16 +237,55 @@ export default function CheckoutPage() {
     }));
   }
 
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    await logoutSession();
+    paddleRef.current = null;
+    claimedLaunchKey = null;
+    setVerifiedIdentity(null);
+    setVerifiedEmail(null);
+    setJustLoggedOut(true);
+    setPhase('loading');
+    setAuthPhase('auth_required');
+    setLoggingOut(false);
+  }
+
   return (
     <main className="py-16 lg:py-24 bg-white text-zinc-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <a
-          href="/"
-          className="mb-8 inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-xs font-mono font-bold text-zinc-900 hover:bg-zinc-200"
-        >
-          <i className="fa-solid fa-arrow-left text-xs"></i>
-          <span>Ana sayfa</span>
-        </a>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-zinc-100 px-4 py-2.5 text-xs font-mono font-bold text-zinc-900 hover:bg-zinc-200"
+          >
+            <i className="fa-solid fa-arrow-left text-xs"></i>
+            <span>Ana sayfa</span>
+          </a>
+
+          {authPhase === 'authenticated' && verifiedIdentity ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/profile"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-xs font-mono font-bold text-zinc-900 hover:bg-zinc-100"
+              >
+                <i className="fa-solid fa-user text-zinc-600 text-xs"></i>
+                <span className="max-w-[180px] truncate">{displayNameFromIdentity(verifiedIdentity)}</span>
+                <span className="text-zinc-400">·</span>
+                <span>Profilim</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-mono font-bold text-red-700 hover:bg-red-100 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <i className="fa-solid fa-right-from-bracket text-xs"></i>
+                <span>{loggingOut ? 'Çıkış yapılıyor...' : 'Çıkış Yap'}</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-300 text-zinc-800 text-xs font-mono font-bold uppercase tracking-wider">
             <i className="fa-solid fa-lock text-zinc-700"></i>
@@ -279,6 +333,11 @@ export default function CheckoutPage() {
 
         {authPhase === 'auth_required' ? (
           <div className="max-w-lg mx-auto rounded-3xl border border-zinc-200 bg-zinc-50 p-8 text-center space-y-5">
+            {justLoggedOut ? (
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-mono font-bold text-emerald-900">
+                Oturumunuz kapatıldı. Başka bir Google hesabıyla giriş yapabilirsiniz.
+              </p>
+            ) : null}
             <p role="status" className="text-sm font-mono font-bold text-zinc-900">
               Ödemeye devam etmek için Google hesabınızla giriş yapmanız gerekiyor.
             </p>

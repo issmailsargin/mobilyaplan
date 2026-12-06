@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildGoogleLoginUrl, fetchCheckoutIdentity, readAuthToken } from './authSession';
+import {
+  buildGoogleLoginUrl,
+  buildGoogleLoginUrlForPath,
+  clearAuthCookies,
+  fetchCheckoutIdentity,
+  logoutSession,
+  readAuthToken,
+  resolveClearCookieSpecs,
+} from './authSession';
+import { resolveProductUrl } from './urls';
 
 test('readAuthToken enforces strict cookie isolation per environment', () => {
   assert.equal(readAuthToken('www.stg.mobilyaplan.app', 'token=legacy; mp_prod_token=prod; mp_stg_token=stg-123'), 'stg-123');
@@ -42,10 +51,26 @@ test('fetchCheckoutIdentity handles authenticated, unauthenticated, and error re
     cookieString: 'mp_prod_token=jwt-abc',
     fetchImpl: (async (url: string | URL | Request, init?: RequestInit) => {
       seenCalls.push({ url: String(url), init });
-      return new Response(JSON.stringify({ email: ' user@gmail.com ', edition: 'TRIAL' }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({
+          email: ' user@gmail.com ',
+          edition: 'TRIAL',
+          firstname: ' Yusuf ',
+          lastname: ' Sargin ',
+          gsm: '5551112233',
+          paymentStatus: 'NOT_PAID',
+          isTrial: true,
+          expiresAt: '2026-12-09T00:00:00',
+          paddleStatus: null,
+          nextBilledAt: null,
+          scheduledChangeAction: null,
+          scheduledChangeEffectiveAt: null,
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
     }) as typeof fetch,
   });
 
@@ -53,6 +78,16 @@ test('fetchCheckoutIdentity handles authenticated, unauthenticated, and error re
     status: 'authenticated',
     email: 'user@gmail.com',
     edition: 'TRIAL',
+    firstname: 'Yusuf',
+    lastname: 'Sargin',
+    gsm: '5551112233',
+    paymentStatus: 'NOT_PAID',
+    isTrial: true,
+    expiresAt: '2026-12-09T00:00:00',
+    paddleStatus: null,
+    nextBilledAt: null,
+    scheduledChangeAction: null,
+    scheduledChangeEffectiveAt: null,
   });
   assert.equal(seenCalls[0]?.url, '/webapi/user/checkout-identity');
   assert.equal(seenCalls[0]?.init?.credentials, 'include');
@@ -104,4 +139,69 @@ test('fetchCheckoutIdentity handles authenticated, unauthenticated, and error re
     }) as typeof fetch,
   });
   assert.deepEqual(networkFail, { status: 'error' });
+});
+
+test('buildGoogleLoginUrlForPath accepts safe relative paths and rejects unsafe redirects', () => {
+  assert.equal(
+    buildGoogleLoginUrlForPath('/profile'),
+    '/webapi/oauth2/authorization/google?returnTo=%2Fprofile',
+  );
+  assert.equal(
+    buildGoogleLoginUrlForPath('/en/profile?tab=sub'),
+    '/webapi/oauth2/authorization/google?returnTo=%2Fen%2Fprofile%3Ftab%3Dsub',
+  );
+  assert.equal(
+    buildGoogleLoginUrlForPath('https://evil.com'),
+    '/webapi/oauth2/authorization/google?returnTo=%2F',
+  );
+  assert.equal(
+    buildGoogleLoginUrlForPath('//evil.com'),
+    '/webapi/oauth2/authorization/google?returnTo=%2F',
+  );
+});
+
+test('resolveClearCookieSpecs and logoutSession clear named + legacy cookies even on failure', async () => {
+  assert.deepEqual(resolveClearCookieSpecs('www.stg.mobilyaplan.app'), [
+    { name: 'mp_stg_token', domain: undefined, secure: true },
+    { name: 'token', domain: undefined, secure: true },
+    { name: 'mp_stg_token', domain: 'www.stg.mobilyaplan.app', secure: true },
+    { name: 'token', domain: 'www.stg.mobilyaplan.app', secure: true },
+    { name: 'mp_stg_token', domain: 'stg.mobilyaplan.app', secure: true },
+    { name: 'token', domain: 'stg.mobilyaplan.app', secure: true },
+    { name: 'mp_stg_token', domain: 'mobilyaplan.app', secure: true },
+    { name: 'token', domain: 'mobilyaplan.app', secure: true },
+  ]);
+
+  const written: string[] = [];
+  clearAuthCookies('localhost', (cookie) => written.push(cookie));
+  assert.deepEqual(written, [
+    'token=; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax',
+  ]);
+
+  const logoutCookies: string[] = [];
+  const calls: Array<{ url: string; method?: string; auth?: string }> = [];
+  await logoutSession({
+    hostname: 'www.stg.mobilyaplan.app',
+    cookieString: 'mp_stg_token=stg-jwt',
+    setCookie: (cookie) => logoutCookies.push(cookie),
+    fetchImpl: (async (url: string | URL | Request, init?: RequestInit) => {
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      calls.push({ url: String(url), method: init?.method, auth: headers.Authorization });
+      throw new Error('network error');
+    }) as typeof fetch,
+  });
+
+  assert.deepEqual(calls, [
+    { url: '/webapi/logout', method: 'POST', auth: 'Bearer stg-jwt' },
+  ]);
+  assert.equal(logoutCookies.length, 8);
+  assert.ok(logoutCookies.some((c) => c.startsWith('mp_stg_token=;') && c.includes('Domain=stg.mobilyaplan.app')));
+});
+
+test('resolveProductUrl routes staging hosts to staging product app', () => {
+  assert.equal(resolveProductUrl('tr', 'www.stg.mobilyaplan.app'), 'https://stg.mobilyaplan.app/');
+  assert.equal(resolveProductUrl('en', 'www.stg.mobilyaplan.app'), 'https://stg.mobilyaplan.app/');
+  assert.equal(resolveProductUrl('en', 'www.stg.furnituredraw.com'), 'https://stg.furnituredraw.com/');
+  assert.equal(resolveProductUrl('tr', 'mobilyaplan.app'), 'https://prod.mobilyaplan.app/');
+  assert.equal(resolveProductUrl('en', 'mobilyaplan.app'), 'https://apps.furnituredraw.com/');
 });
