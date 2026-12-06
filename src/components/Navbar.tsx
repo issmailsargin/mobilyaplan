@@ -8,7 +8,7 @@ import {
   logoutSession,
   type AuthenticatedIdentity,
 } from '../config/authSession';
-import { getProductUrl, resolveProductUrl } from '../config/urls';
+import { getProductUrl, resolveBrandHomeUrl, resolveProductUrl } from '../config/urls';
 import {
   displayNameFromIdentity,
   editionLabel,
@@ -31,6 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [appUrl, setAppUrl] = useState<string>(() => getProductUrl(language));
+  const [homeUrl, setHomeUrl] = useState<string>(() => resolveBrandHomeUrl(language));
   const [identity, setIdentity] = useState<AuthenticatedIdentity | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -51,6 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   useEffect(() => {
     setAppUrl(resolveProductUrl(language, window.location.hostname));
+    setHomeUrl(resolveBrandHomeUrl(language, window.location.hostname));
     let cancelled = false;
     async function loadIdentity() {
       const res = await fetchCheckoutIdentity();
@@ -132,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-[90rem] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-4 xl:gap-6 min-w-0">
             {/* Dynamic Brand Logo */}
-            <a href={appUrl} className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+            <a href={homeUrl} className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
               <MobilyaPlanLogo className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 group-hover:scale-105 transition-transform duration-200" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">

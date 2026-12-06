@@ -26,3 +26,23 @@ export function resolveProductUrl(lang: 'tr' | 'en', hostname?: string): string 
 
   return PRODUCT_URL[lang];
 }
+
+export function resolveBrandHomeUrl(lang: 'tr' | 'en', hostname?: string): string {
+  const rawHost = hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '');
+  const host = rawHost.trim().toLowerCase().split(':')[0] ?? '';
+  const path = lang === 'en' ? '/en' : '/';
+
+  if (host === 'stg.mobilyaplan.app' || host === 'www.stg.mobilyaplan.app') {
+    return `https://www.stg.mobilyaplan.app${path}`;
+  }
+
+  if (host === 'stg.furnituredraw.com' || host === 'www.stg.furnituredraw.com') {
+    return `https://www.stg.furnituredraw.com${path}`;
+  }
+
+  if (host === 'mobilyaplan.app' || host === 'www.mobilyaplan.app' || lang === 'tr') {
+    return `https://mobilyaplan.app${path}`;
+  }
+
+  return `https://www.furnituredraw.com${path}`;
+}
