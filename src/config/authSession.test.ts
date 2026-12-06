@@ -9,7 +9,7 @@ import {
   readAuthToken,
   resolveClearCookieSpecs,
 } from './authSession';
-import { resolveProductUrl } from './urls';
+import { resolveBrandHomeUrl, resolveProductUrl } from './urls';
 
 test('readAuthToken enforces strict cookie isolation per environment', () => {
   assert.equal(readAuthToken('www.stg.mobilyaplan.app', 'token=legacy; mp_prod_token=prod; mp_stg_token=stg-123'), 'stg-123');
@@ -196,6 +196,14 @@ test('resolveClearCookieSpecs and logoutSession clear named + legacy cookies eve
   ]);
   assert.equal(logoutCookies.length, 8);
   assert.ok(logoutCookies.some((c) => c.startsWith('mp_stg_token=;') && c.includes('Domain=stg.mobilyaplan.app')));
+});
+
+test('resolveBrandHomeUrl sends the intro logo to the marketing home, not the product app', () => {
+  assert.equal(resolveBrandHomeUrl('tr', 'mobilyaplan.app'), 'https://mobilyaplan.app/');
+  assert.equal(resolveBrandHomeUrl('tr', 'www.mobilyaplan.app'), 'https://mobilyaplan.app/');
+  assert.equal(resolveBrandHomeUrl('en', 'www.mobilyaplan.app'), 'https://mobilyaplan.app/en');
+  assert.equal(resolveBrandHomeUrl('tr', 'www.stg.mobilyaplan.app'), 'https://www.stg.mobilyaplan.app/');
+  assert.equal(resolveBrandHomeUrl('en', 'www.stg.mobilyaplan.app'), 'https://www.stg.mobilyaplan.app/en');
 });
 
 test('resolveProductUrl routes staging hosts to staging product app', () => {
