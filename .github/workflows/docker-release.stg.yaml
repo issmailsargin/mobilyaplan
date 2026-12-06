@@ -1,0 +1,85 @@
+name: Docker Image Release For Staging
+
+on:
+  push:
+    branches:
+      - develop
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}-develop
+  DOKPLOY_DEVOPS_DOMAIN: "https://devops.furnituredraw.com"
+  APP_ID_INTRO_STG: "R9kZqM_3Xuj8IEwV6x5GL"
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install, test, and typecheck
+        run: |
+          npm ci
+          npm test
+          npm run lint
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for Docker image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha
+            type=raw,value=latest
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            PUBLIC_PADDLE_ENV=sandbox
+            PUBLIC_PADDLE_CLIENT_TOKEN=${{ secrets.PUBLIC_PADDLE_CLIENT_TOKEN_SANDBOX }}
+
+      - name: Trigger Dokploy Staging Deployment
+        env:
+          DOKPLOY_API_KEY: ${{ secrets.DOKPOLY_DEVOPS_API_KEY }}
+        run: |
+          set -euo pipefail
+          payload=$(printf '{"applicationId":"%s"}' "${{ env.APP_ID_INTRO_STG }}")
+          code=$(curl -sS --location --max-time 60 \
+            -o /tmp/dokploy-deploy.json -w '%{http_code}' \
+            "${{ env.DOKPLOY_DEVOPS_DOMAIN }}/api/application.deploy" \
+            -H "x-api-key: $DOKPLOY_API_KEY" \
+            -H 'Content-Type: application/json' \
+            --data "$payload")
+          case "$code" in
+            2*)
+              echo "OK ${{ env.APP_ID_INTRO_STG }} (HTTP $code)"
+              ;;
+            *)
+              echo "ERROR ${{ env.APP_ID_INTRO_STG }} (HTTP $code) $(head -c 300 /tmp/dokploy-deploy.json 2>/dev/null || true)" >&2
+              exit 1
+              ;;
+          esac
