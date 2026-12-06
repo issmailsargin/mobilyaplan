@@ -2,6 +2,7 @@ import React from 'react';
 import { MobilyaPlanLogo } from './MobilyaPlanLogo';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getProductUrl } from '../config/urls';
+import { legalNav } from '../content/legal';
 
 interface FooterProps {
   onOpenTrialModal: () => void;
@@ -12,6 +13,7 @@ export const Footer: React.FC<FooterProps> = () => {
   const isTr = language === 'tr';
   const brandDomain = isTr ? 'mobilyaplan.com' : 'furnituredraw.com';
   const brandUrl = getProductUrl(language);
+  const legalLinks = legalNav(language);
 
   return (
     <footer id="contact" className="bg-black text-zinc-400 border-t border-zinc-900 pt-16 pb-28 sm:pb-12 relative overflow-hidden">
@@ -94,6 +96,11 @@ export const Footer: React.FC<FooterProps> = () => {
                   {t.footer.linkTryFree}
                 </a>
               </li>
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="hover:text-white transition-colors">{link.label}</a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -102,9 +109,11 @@ export const Footer: React.FC<FooterProps> = () => {
         {/* Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 font-mono">
           <p>{t.footer.copyright}</p>
-          <div className="flex items-center space-x-6 text-xs">
-            <span>{t.footer.legalNote}</span>
-          </div>
+          <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs" aria-label={isTr ? 'Yasal' : 'Legal'}>
+            {legalLinks.map((link) => (
+              <a key={link.href} href={link.href} className="hover:text-white transition-colors">{link.label}</a>
+            ))}
+          </nav>
         </div>
 
       </div>
