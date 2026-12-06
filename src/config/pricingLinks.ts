@@ -1,12 +1,16 @@
-import type { PlanKey } from './paddleCatalog';
+import type { CycleKey, PlanKey } from './paddleCatalog';
 
 export function ctaLinkProps(
   language: 'tr' | 'en',
   plan: PlanKey,
   productUrl: string,
+  cycle: CycleKey = 'annual',
+  email: string | null = null,
 ): { href: string; target?: '_blank'; rel?: 'noopener noreferrer' } {
   if (language === 'tr') {
-    return { href: `/checkout?plan=${plan}&cycle=annual` };
+    const params = new URLSearchParams({ plan, cycle, launch: '1' });
+    if (email) params.set('email', email);
+    return { href: `/checkout?${params.toString()}` };
   }
   return {
     href: productUrl,

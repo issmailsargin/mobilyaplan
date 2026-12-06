@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { readCheckoutQuery, type CycleKey } from '../config/paddleCatalog';
 import { ctaLinkProps, showNoCardNeeded } from '../config/pricingLinks';
 import { getProductUrl } from '../config/urls';
 
@@ -7,13 +8,33 @@ interface PricingSectionProps {
   onOpenTrialModal: () => void;
 }
 
+function planAssurance(plan: 'standart' | 'premium', cycle: CycleKey, isTr: boolean): string {
+  if (plan === 'premium' && cycle === 'annual') {
+    return isTr ? 'Yıllık Sürüm • Tüm CNC Post İşlemcileri Dahil' : 'Annual Edition • All CNC Post Processors Included';
+  }
+  if (plan === 'premium') {
+    return isTr ? 'Aylık Sürüm • Tüm CNC Post İşlemcileri Dahil' : 'Monthly Edition • All CNC Post Processors Included';
+  }
+  if (cycle === 'annual') {
+    return isTr ? 'Yıllık Sürüm • 365 Gün Kesintisiz Erişim' : 'Annual Edition • 365 Days Full Access';
+  }
+  return isTr ? 'Aylık Sürüm' : 'Monthly Edition';
+}
+
 export const PricingSection: React.FC<PricingSectionProps> = () => {
   const { t, language, getWhatsAppUrl } = useLanguage();
   const isTr = language === 'tr';
+  const [cycle, setCycle] = useState<CycleKey>('annual');
+  const [buyerEmail, setBuyerEmail] = useState<string | null>(null);
   const brandUrl = getProductUrl(language);
-  const standardLink = ctaLinkProps(language, 'standart', brandUrl);
-  const cncLink = ctaLinkProps(language, 'premium', brandUrl);
+  const standardLink = ctaLinkProps(language, 'standart', brandUrl, cycle, buyerEmail);
+  const cncLink = ctaLinkProps(language, 'premium', brandUrl, cycle, buyerEmail);
   const noCardNeeded = showNoCardNeeded(language);
+  const period = cycle === 'monthly' ? t.pricing.periodMonthly : t.pricing.periodAnnual;
+
+  useEffect(() => {
+    setBuyerEmail(readCheckoutQuery(window.location.search).email);
+  }, []);
 
   const standardPlan = t.pricing.plans.standard;
   const cncPlan = t.pricing.plans.cnc;
@@ -41,16 +62,38 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
             {t.pricing.subtitle}
           </p>
 
-          {/* Annual Plan Assurance Badge */}
           <div className="pt-2 flex items-center justify-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-mono font-bold shadow-xs">
-              <i className="fa-solid fa-calendar-check text-amber-400"></i>
-              <span>{isTr ? 'Yıllık Lisanslama Avantajı' : 'Annual Licensing Advantage'}</span>
+            <div className="inline-flex rounded-full border border-zinc-300 bg-zinc-100 p-1 font-mono text-xs font-bold">
+              <button
+                type="button"
+                aria-pressed={cycle === 'monthly'}
+                onClick={() => setCycle('monthly')}
+                className={cycle === 'monthly' ? 'rounded-full bg-zinc-900 px-4 py-2 text-white' : 'rounded-full px-4 py-2 text-zinc-700'}
+              >
+                {t.pricing.monthlyToggle}
+              </button>
+              <button
+                type="button"
+                aria-pressed={cycle === 'annual'}
+                onClick={() => setCycle('annual')}
+                className={cycle === 'annual' ? 'rounded-full bg-zinc-900 px-4 py-2 text-white' : 'rounded-full px-4 py-2 text-zinc-700'}
+              >
+                {t.pricing.annualToggle}
+              </button>
             </div>
           </div>
+
+          {cycle === 'annual' ? (
+            <div className="flex items-center justify-center">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-900 text-white text-xs font-mono font-bold shadow-xs">
+                <i className="fa-solid fa-calendar-check text-amber-400"></i>
+                <span>{isTr ? 'Yıllık Lisanslama Avantajı' : 'Annual Licensing Advantage'}</span>
+              </div>
+            </div>
+          ) : null}
         </div>
 
-        {/* Pricing Tier Cards (2 Clean High-Contrast Cards - Annual Only) */}
+        {/* Pricing Tier Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
           
           {/* Card 1: Standard Plan */}
@@ -73,15 +116,15 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
               <div className="space-y-1">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tight">
-                    {standardPlan.annualPrice.toLocaleString()} {standardPlan.currency}
+                    {(cycle === 'monthly' ? standardPlan.monthlyPrice : standardPlan.annualPrice).toLocaleString()} {standardPlan.currency}
                   </span>
                   <span className="text-xs font-mono text-zinc-500 font-bold">
-                    {t.pricing.periodAnnual}
+                    {period}
                   </span>
                 </div>
                 <p className="text-xs font-mono text-emerald-700 font-bold flex items-start gap-1.5">
                   <i className="fa-solid fa-circle-check text-xs mt-0.5 shrink-0"></i>
-                  <span>{isTr ? 'Yıllık Sürüm • 365 Gün Kesintisiz Erişim' : 'Annual Edition • 365 Days Full Access'}</span>
+                  <span>{planAssurance('standart', cycle, isTr)}</span>
                 </p>
               </div>
 
@@ -145,15 +188,15 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
               <div className="space-y-1">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
-                    {cncPlan.annualPrice.toLocaleString()} {cncPlan.currency}
+                    {(cycle === 'monthly' ? cncPlan.monthlyPrice : cncPlan.annualPrice).toLocaleString()} {cncPlan.currency}
                   </span>
                   <span className="text-xs font-mono text-zinc-400 font-bold">
-                    {t.pricing.periodAnnual}
+                    {period}
                   </span>
                 </div>
                 <p className="text-xs font-mono text-amber-400 font-bold flex items-start gap-1.5">
                   <i className="fa-solid fa-bolt text-xs mt-0.5 shrink-0"></i>
-                  <span>{isTr ? 'Yıllık Sürüm • Tüm CNC Post İşlemcileri Dahil' : 'Annual Edition • All CNC Post Processors Included'}</span>
+                  <span>{planAssurance('premium', cycle, isTr)}</span>
                 </p>
               </div>
 
