@@ -1,8 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MobilyaPlanLogo } from './MobilyaPlanLogo';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageToggle } from './LanguageToggle';
-import { getProductUrl } from '../config/urls';
+import {
+  buildGoogleLoginUrlForPath,
+  fetchCheckoutIdentity,
+  logoutSession,
+  type AuthenticatedIdentity,
+} from '../config/authSession';
+import { getProductUrl, resolveProductUrl } from '../config/urls';
+import {
+  displayNameFromIdentity,
+  editionLabel,
+  initialsFromIdentity,
+} from './profile/profileState';
 
 interface NavbarProps {
   onOpenTrialModal?: () => void;
@@ -19,6 +30,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isTr = language === 'tr';
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [appUrl, setAppUrl] = useState<string>(() => getProductUrl(language));
+  const [identity, setIdentity] = useState<AuthenticatedIdentity | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,6 +49,46 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    setAppUrl(resolveProductUrl(language, window.location.hostname));
+    let cancelled = false;
+    async function loadIdentity() {
+      const res = await fetchCheckoutIdentity();
+      if (cancelled) return;
+      if (res.status === 'authenticated') {
+        const { status: _ignored, ...profile } = res;
+        setIdentity(profile);
+      } else {
+        setIdentity(null);
+      }
+      setAuthChecked(true);
+    }
+    void loadIdentity();
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+
+  useEffect(() => {
+    if (!isUserMenuOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setIsUserMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isUserMenuOpen]);
+
   const navLinks = [
     { name: t.nav.comparison, href: '#karsilastirma' },
     { name: t.nav.features, href: '#ozellikler' },
@@ -42,7 +99,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     { name: t.nav.faq, href: '#sss' },
   ];
 
-  const brandUrl = getProductUrl(language);
+  const profileHref = isTr ? '/profile' : '/en/profile';
+  const loginUrl = buildGoogleLoginUrlForPath(profileHref);
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    await logoutSession();
+    setIdentity(null);
+    setIsUserMenuOpen(false);
+    setIsMenuOpen(false);
+    setLoggingOut(false);
+  }
 
   const handleLinkClick = (link: { href: string; isBlog?: boolean }) => {
     setIsMenuOpen(false);
@@ -64,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-[90rem] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-4 xl:gap-6 min-w-0">
             {/* Dynamic Brand Logo */}
-            <a href={brandUrl} className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+            <a href={appUrl} className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
               <MobilyaPlanLogo className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 group-hover:scale-105 transition-transform duration-200" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -99,19 +167,119 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Right Side Controls */}
-            <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               {/* Language Switcher Button (TR / EN) */}
               <LanguageToggle variant="compact" />
 
-              <a
-                href={brandUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden md:flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap"
-              >
-                <span>{t.common.startTrialBtn}</span>
-                <i className="fa-solid fa-arrow-right text-xs"></i>
-              </a>
+              {identity ? (
+                <div ref={userMenuRef} className="relative hidden md:block">
+                  <button
+                    type="button"
+                    aria-expanded={isUserMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setIsUserMenuOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-bold text-zinc-900 hover:bg-zinc-100 shadow-xs cursor-pointer"
+                  >
+                    <span className="h-7 w-7 rounded-lg bg-zinc-900 text-white font-mono font-black text-[11px] flex items-center justify-center shrink-0">
+                      {initialsFromIdentity(identity)}
+                    </span>
+                    <span className="max-w-[140px] truncate">{displayNameFromIdentity(identity)}</span>
+                    <i className={`fa-solid fa-chevron-down text-[10px] text-zinc-500 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`}></i>
+                  </button>
+
+                  {isUserMenuOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute right-0 mt-2 w-64 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl z-50"
+                    >
+                      <div className="px-3 py-2.5 border-b border-zinc-100 space-y-1">
+                        <p className="text-xs font-black text-zinc-900 truncate">
+                          {displayNameFromIdentity(identity)}
+                        </p>
+                        <p className="text-[11px] font-mono text-zinc-500 truncate">
+                          {identity.email}
+                        </p>
+                        <span className="inline-flex items-center rounded-md bg-zinc-100 border border-zinc-200 px-2 py-0.5 text-[10px] font-mono font-bold text-zinc-800">
+                          {editionLabel(identity.edition, language)}
+                        </span>
+                      </div>
+                      <div className="py-1 space-y-0.5">
+                        <a
+                          href={profileHref}
+                          role="menuitem"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-100"
+                        >
+                          <i className="fa-solid fa-user text-zinc-500 w-3.5 text-center"></i>
+                          <span>{isTr ? 'Profilim' : 'My Profile'}</span>
+                        </a>
+                        <a
+                          href={appUrl}
+                          role="menuitem"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-100"
+                        >
+                          <i className="fa-solid fa-arrow-up-right-from-square text-zinc-500 w-3.5 text-center"></i>
+                          <span>{isTr ? 'Uygulamayı Aç' : 'Open App'}</span>
+                        </a>
+                        <a
+                          href="/checkout"
+                          role="menuitem"
+                          onClick={() => setIsUserMenuOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-100"
+                        >
+                          <i className="fa-solid fa-credit-card text-zinc-500 w-3.5 text-center"></i>
+                          <span>{isTr ? 'Paketler & Ödeme' : 'Plans & Billing'}</span>
+                        </a>
+                      </div>
+                      <div className="pt-1 border-t border-zinc-100">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={loggingOut}
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 cursor-pointer disabled:opacity-60"
+                        >
+                          <i className="fa-solid fa-right-from-bracket w-3.5 text-center"></i>
+                          <span>
+                            {loggingOut
+                              ? isTr
+                                ? 'Çıkış yapılıyor...'
+                                : 'Signing out...'
+                              : isTr
+                                ? 'Çıkış Yap'
+                                : 'Log out'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <>
+                  {authChecked ? (
+                    <a
+                      href={loginUrl}
+                      className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 px-3.5 py-2.5 text-xs font-bold text-zinc-900 whitespace-nowrap"
+                    >
+                      <i className="fa-brands fa-google text-xs"></i>
+                      <span>{isTr ? 'Giriş Yap' : 'Sign in'}</span>
+                    </a>
+                  ) : null}
+
+                  <a
+                    href={appUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden md:flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{t.common.startTrialBtn}</span>
+                    <i className="fa-solid fa-arrow-right text-xs"></i>
+                  </a>
+                </>
+              )}
 
               {/* Hamburger Menu Button */}
               <button
@@ -167,6 +335,43 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Drawer Body Items */}
               <div className="p-6 space-y-6 flex-1">
+
+                {identity ? (
+                  <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <span className="h-10 w-10 rounded-xl bg-zinc-900 text-white font-mono font-black text-sm flex items-center justify-center shrink-0">
+                        {initialsFromIdentity(identity)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-black text-zinc-900 truncate">
+                          {displayNameFromIdentity(identity)}
+                        </p>
+                        <p className="text-xs font-mono text-zinc-500 truncate">
+                          {identity.email}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={profileHref}
+                        onClick={() => setIsMenuOpen(false)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-2 text-xs font-bold text-white"
+                      >
+                        <i className="fa-solid fa-user text-[11px]"></i>
+                        <span>{isTr ? 'Profilim' : 'My Profile'}</span>
+                      </a>
+                      <button
+                        type="button"
+                        disabled={loggingOut}
+                        onClick={handleLogout}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 cursor-pointer disabled:opacity-60"
+                      >
+                        <i className="fa-solid fa-right-from-bracket text-[11px]"></i>
+                        <span>{isTr ? 'Çıkış Yap' : 'Log out'}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
                 
                 {/* Language Switcher in Drawer */}
                 <div className="space-y-2">
@@ -216,8 +421,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Drawer Footer CTA */}
               <div className="p-6 border-t border-zinc-200 bg-zinc-50 space-y-2">
+                {!identity && authChecked ? (
+                  <a
+                    href={loginUrl}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="w-full py-3 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-900 font-bold text-xs flex items-center justify-center gap-2"
+                  >
+                    <i className="fa-brands fa-google text-xs"></i>
+                    <span>{isTr ? 'Giriş Yap' : 'Sign in'}</span>
+                  </a>
+                ) : null}
                 <a
-                  href={brandUrl}
+                  href={appUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsMenuOpen(false)}

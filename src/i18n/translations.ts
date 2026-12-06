@@ -872,7 +872,7 @@ export const translations: { tr: TranslationKeys; en: TranslationKeys } = {
         standard: {
           name: 'Standart Sürüm',
           subtitle: 'Butik marangozlar, iç mimarlar ve özel tasarım atölyeleri için',
-          monthlyPrice: 500,
+          monthlyPrice: 600,
           annualPrice: 5000,
           currency: '₺',
           cta: 'Standart Sürümü Başlat',

@@ -8,11 +8,13 @@
     "build": "astro build",
     "preview": "astro preview --port 3000 --host",
     "clean": "rm -rf dist .astro",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test src/config/authSession.test.ts src/config/paddleCatalog.test.ts src/config/paddleClient.test.ts src/config/pricingLinks.test.ts src/components/checkout/checkoutState.test.ts src/components/profile/profileState.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",
     "@google/genai": "^2.4.0",
+    "@paddle/paddle-js": "^1.6.6",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "astro": "^5.18.2",
