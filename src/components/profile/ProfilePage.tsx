@@ -6,6 +6,7 @@ import {
   type AuthenticatedIdentity,
 } from '../../config/authSession';
 import { getProductUrl, resolveProductUrl } from '../../config/urls';
+import { LanguageProvider } from '../../i18n/LanguageContext';
 import { MobilyaPlanLogo } from '../MobilyaPlanLogo';
 import {
   displayNameFromIdentity,
@@ -91,7 +92,8 @@ export default function ProfilePage({ lang = 'tr' }: ProfilePageProps) {
     : null;
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col">
+    <LanguageProvider initialLanguage={lang}>
+      <div className="min-h-screen bg-zinc-50 text-zinc-900 flex flex-col">
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a href={homeHref} className="flex items-center gap-2.5 min-w-0">
@@ -382,6 +384,7 @@ export default function ProfilePage({ lang = 'tr' }: ProfilePageProps) {
           ) : null}
         </div>
       </main>
-    </div>
+      </div>
+    </LanguageProvider>
   );
 }
