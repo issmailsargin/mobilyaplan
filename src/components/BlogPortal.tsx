@@ -68,7 +68,7 @@ export const BlogPortal: React.FC<BlogPortalProps> = ({
   const getWhatsAppShareUrl = (title: string) => {
     const text = isTr
       ? `Mobilya & Üretim Rehberi: "${title}" - MobilyaPlan ile inceleyin: ${brandUrl}`
-      : `Cabinetmaking & CNC Guide: "${title}" - Read on FurnitureDraw: ${brandUrl}`;
+      : `Cabinetmaking & CNC Guide: "${title}" - Read on MobilyaPlan: ${brandUrl}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   };
 
@@ -650,7 +650,7 @@ export const BlogPortal: React.FC<BlogPortalProps> = ({
           <div className="flex items-center gap-2">
             <MobilyaPlanLogo className="w-6 h-6" />
             <span className="font-bold text-zinc-900">
-              {isTr ? 'MobilyaPlan' : 'FurnitureDraw'}
+              MobilyaPlan
             </span>
             <span>• {t.footer.copyright}</span>
           </div>
@@ -668,7 +668,7 @@ export const BlogPortal: React.FC<BlogPortalProps> = ({
               rel="noopener noreferrer"
               className="text-zinc-800 font-bold hover:underline"
             >
-              {isTr ? 'mobilyaplan.com' : 'furnituredraw.com'}
+              mobilyaplan.app
             </a>
           </div>
         </div>

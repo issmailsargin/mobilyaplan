@@ -16,8 +16,8 @@ export interface LegalDocument {
 }
 
 const UPDATED = {
-  tr: '6 Aralık 2026',
-  en: '6 December 2026',
+  tr: '7 Aralık 2026',
+  en: '7 December 2026',
 } as const;
 
 const TERMS: Record<Locale, LegalSection[]> = {
@@ -28,7 +28,7 @@ const TERMS: Record<Locale, LegalSection[]> = {
     },
     {
       heading: 'Hizmet',
-      body: 'MobilyaPlan, tarayıcıda mobilya çizmenizi, parça listesi çıkarmanızı ve 3D görüntü üretmenizi sağlayan çevrimiçi bir yazılımdır. Kurulum dosyası satılmaz.',
+      body: 'MobilyaPlan, mobilya üreticileri, marangozlar ve CNC atölyeleri için tarayıcıda çalışan 3D parametrik mobilya CAD/CAM, parça kesim listesi, plaka nesting optimizasyonu, CNC G-Code üretimi ve 3D dolap görselleştirme yazılımıdır. Kurulum dosyası satılmaz.',
     },
     {
       heading: 'Hesap',
@@ -36,7 +36,7 @@ const TERMS: Record<Locale, LegalSection[]> = {
     },
     {
       heading: 'Planlar',
-      body: 'Standart ve Premium, aylık veya yıllık satılır. Güncel fiyat, bu sitedeki fiyatlandırma bölümündedir. Katalogda deneme süresi yoktur. Ödeme, satın alma anında başlar.',
+      body: 'Standart ve Premium planları aylık veya yıllık abonelik olarak satılır ve 3 günlük ücretsiz deneme süresi içerir. Güncel fiyatlar bu sitedeki fiyatlandırma bölümündedir. Deneme süresi bitmeden iptal edilmezse, 3 günlük deneme sonunda seçilen dönem ücreti Paddle üzerinden tahsil edilir.',
     },
     {
       heading: 'Ödeme',
@@ -52,7 +52,7 @@ const TERMS: Record<Locale, LegalSection[]> = {
     },
     {
       heading: 'İletişim',
-      body: 'WhatsApp +90 532 715 33 56',
+      body: 'E-posta: sarginlar@gmail.com • WhatsApp +90 532 715 33 56',
     },
   ],
   en: [
@@ -62,7 +62,7 @@ const TERMS: Record<Locale, LegalSection[]> = {
     },
     {
       heading: 'Service',
-      body: 'MobilyaPlan is online software for drawing furniture, producing part lists, and creating 3D images in a browser. No installable file is sold.',
+      body: 'MobilyaPlan is browser-based 3D parametric furniture CAD/CAM software for cabinetmakers, carpenters, and CNC workshops. It provides parametric cabinet modeling, cut lists, sheet-nesting optimization, CNC router G-code export, and 3D cabinet visualization. No installable file is sold.',
     },
     {
       heading: 'Account',
@@ -70,7 +70,7 @@ const TERMS: Record<Locale, LegalSection[]> = {
     },
     {
       heading: 'Plans',
-      body: 'Standart and Premium are sold monthly or yearly. The current price is on the pricing section of this site. The catalog has no trial. Payment starts at purchase.',
+      body: 'Standart and Premium plans are sold as monthly or annual subscriptions and include a 3-day free trial. Current prices are shown in the pricing section of this site. Unless canceled before the 3-day trial ends, Paddle charges the selected subscription period when the trial finishes.',
     },
     {
       heading: 'Payment',
@@ -86,7 +86,7 @@ const TERMS: Record<Locale, LegalSection[]> = {
     },
     {
       heading: 'Contact',
-      body: 'WhatsApp +90 532 715 33 56',
+      body: 'Email: sarginlar@gmail.com • WhatsApp +90 532 715 33 56',
     },
   ],
 };
@@ -106,7 +106,7 @@ const DOCUMENTS: Record<LegalSlug, Record<Locale, { title: string; sections: Leg
         },
         {
           heading: 'Tutulanlar',
-          body: 'Hesap e-postası, çizimler ve proje dosyaları, WhatsApp destek yazışmaları, sitenin çalışması için gerekli teknik kayıtlar.',
+          body: 'Hesap e-postası, çizimler ve proje dosyaları, e-posta ve WhatsApp destek yazışmaları, sitenin çalışması için gerekli teknik kayıtlar.',
         },
         {
           heading: 'Ödeme',
@@ -118,7 +118,7 @@ const DOCUMENTS: Record<LegalSlug, Record<Locale, { title: string; sections: Leg
         },
         {
           heading: 'Haklar',
-          body: 'Verilerinize erişme, düzeltme veya silme talebi için WhatsApp +90 532 715 33 56.',
+          body: 'Verilerinize erişme, düzeltme veya silme talebi için sarginlar@gmail.com adresine yazabilir veya WhatsApp +90 532 715 33 56 hattını kullanabilirsiniz.',
         },
       ],
     },
@@ -131,7 +131,7 @@ const DOCUMENTS: Record<LegalSlug, Record<Locale, { title: string; sections: Leg
         },
         {
           heading: 'What we keep',
-          body: 'Account email, drawings and project files, WhatsApp support messages, and technical records needed to run the site.',
+          body: 'Account email, drawings and project files, email and WhatsApp support messages, and technical records needed to run the site.',
         },
         {
           heading: 'Payment',
@@ -143,7 +143,7 @@ const DOCUMENTS: Record<LegalSlug, Record<Locale, { title: string; sections: Leg
         },
         {
           heading: 'Rights',
-          body: 'To ask for access, correction, or deletion, use WhatsApp +90 532 715 33 56.',
+          body: 'To ask for access, correction, or deletion, email sarginlar@gmail.com or use WhatsApp +90 532 715 33 56.',
         },
       ],
     },
@@ -170,7 +170,7 @@ const DOCUMENTS: Record<LegalSlug, Record<Locale, { title: string; sections: Leg
         },
         {
           heading: 'Destek',
-          body: 'WhatsApp +90 532 715 33 56',
+          body: 'E-posta: sarginlar@gmail.com • WhatsApp +90 532 715 33 56',
         },
       ],
     },
@@ -195,7 +195,7 @@ const DOCUMENTS: Record<LegalSlug, Record<Locale, { title: string; sections: Leg
         },
         {
           heading: 'Support',
-          body: 'WhatsApp +90 532 715 33 56',
+          body: 'Email: sarginlar@gmail.com • WhatsApp +90 532 715 33 56',
         },
       ],
     },

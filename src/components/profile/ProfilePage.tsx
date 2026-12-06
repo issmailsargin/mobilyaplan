@@ -99,15 +99,7 @@ export default function ProfilePage({ lang = 'tr' }: ProfilePageProps) {
           <a href={homeHref} className="flex items-center gap-2.5 min-w-0">
             <MobilyaPlanLogo className="w-8 h-8 shrink-0" />
             <span className="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 truncate">
-              {isTr ? (
-                <>
-                  Mobilya<span className="text-zinc-500">Plan</span>
-                </>
-              ) : (
-                <>
-                  Furniture<span className="text-zinc-500">Draw</span>
-                </>
-              )}
+              Mobilya<span className="text-zinc-500">Plan</span>
             </span>
           </a>
 

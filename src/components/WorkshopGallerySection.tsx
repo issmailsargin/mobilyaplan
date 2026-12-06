@@ -188,8 +188,8 @@ export const WorkshopGallerySection: React.FC<WorkshopGallerySectionProps> = ({ 
                 </h4>
                 <p className="text-xs text-zinc-300 font-normal leading-relaxed">
                   {isTr
-                    ? 'Kredi kartı gerekmeden tüm modül, nesting ve render özelliklerini atölyenizde test edin.'
-                    : 'Test parametric CAD, nested G-code export, and 4K AI rendering in your workshop today.'}
+                    ? '3 gün ücretsiz deneme ile tüm modül, nesting ve CNC özelliklerini atölyenizde test edin.'
+                    : 'Test parametric CAD, smart sheet nesting, CNC G-code export, and 3D cabinet previews in your workshop today.'}
                 </p>
                 <div className="pt-1">
                   <a
@@ -449,7 +449,7 @@ export const WorkshopGallerySection: React.FC<WorkshopGallerySectionProps> = ({ 
             {/* Video Modal Footer */}
             <div className="p-4 sm:p-5 bg-zinc-900 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
               <span className="text-xs text-zinc-400 font-mono">
-                {isTr ? 'MobilyaPlan Resmi YouTube Kanalı (@mobilyaplan)' : 'FurnitureDraw Official YouTube Channel (@mobilyaplan)'}
+                {isTr ? 'MobilyaPlan Resmi YouTube Kanalı (@mobilyaplan)' : 'MobilyaPlan Official YouTube Channel (@mobilyaplan)'}
               </span>
 
               <div className="flex items-center gap-3 w-full sm:w-auto">

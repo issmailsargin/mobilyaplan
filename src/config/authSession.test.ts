@@ -211,5 +211,5 @@ test('resolveProductUrl routes staging hosts to staging product app', () => {
   assert.equal(resolveProductUrl('en', 'www.stg.mobilyaplan.app'), 'https://stg.mobilyaplan.app/');
   assert.equal(resolveProductUrl('en', 'www.stg.furnituredraw.com'), 'https://stg.furnituredraw.com/');
   assert.equal(resolveProductUrl('tr', 'mobilyaplan.app'), 'https://prod.mobilyaplan.app/');
-  assert.equal(resolveProductUrl('en', 'mobilyaplan.app'), 'https://apps.furnituredraw.com/');
+  assert.equal(resolveProductUrl('en', 'mobilyaplan.app'), 'https://prod.mobilyaplan.app/');
 });

@@ -1,6 +1,6 @@
 ---
 import '../index.css';
-import { MARKETING_URL } from '../config/urls';
+import { MARKETING_URL, SITE_ORIGIN } from '../config/urls';
 import { getJsonLd, SEO, type Locale } from '../config/seo';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 const { lang } = Astro.props;
 const seo = SEO[lang];
 const jsonLd = getJsonLd(lang);
-const ogImage = `${seo.canonical.replace(/\/$/, '')}/og-image.jpg`;
+const ogImage = `${SITE_ORIGIN}/og-image.jpg`;
 const trUrl = MARKETING_URL.tr;
 const enUrl = MARKETING_URL.en;
 ---

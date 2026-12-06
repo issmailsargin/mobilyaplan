@@ -296,7 +296,7 @@ export default function CheckoutPage() {
             <span className="text-zinc-500">sonra ödemeye geçin</span>
           </h1>
           <p className="text-zinc-600 text-base sm:text-lg font-normal">
-            Seçili planın ödemesi Paddle penceresinde açılır. Kart bilgisi burada sorulmaz.
+            Tüm planlarda 3 günlük ücretsiz deneme süresi dahildir. Ödeme ve deneme aktivasyonu Paddle penceresinde açılır; kart bilginiz bu sitede saklanmaz.
           </p>
         </div>
 
@@ -484,7 +484,7 @@ function PlanCard({
               ? 'text-xs font-mono text-zinc-700 uppercase bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200 whitespace-nowrap'
               : 'text-xs font-mono text-zinc-950 font-bold uppercase bg-white px-2.5 py-1 rounded-lg whitespace-nowrap'}
             >
-              {tone === 'light' ? 'CAD & Render' : 'FULL CAM & CNC'}
+              {tone === 'light' ? 'CAD & 3D' : 'FULL CAM & CNC'}
             </span>
           </div>
           <p className={tone === 'light' ? 'text-xs text-zinc-600 leading-relaxed font-normal' : 'text-xs text-zinc-400 leading-relaxed font-normal'}>
@@ -546,8 +546,8 @@ function PlanCard({
 }
 
 function assuranceLine(plan: PlanKey, cycle: CycleKey): string {
-  if (plan === 'standart' && cycle === 'annual') return 'Yıllık Sürüm • 365 Gün Kesintisiz Erişim';
-  if (plan === 'premium' && cycle === 'annual') return 'Yıllık Sürüm • Tüm CNC Post İşlemcileri Dahil';
-  if (plan === 'premium') return 'Aylık Sürüm • Tüm CNC Post İşlemcileri Dahil';
-  return 'Aylık Sürüm';
+  if (plan === 'standart' && cycle === 'annual') return '3 Gün Ücretsiz Deneme • Yıllık Sürüm • 365 Gün Kesintisiz Erişim';
+  if (plan === 'premium' && cycle === 'annual') return '3 Gün Ücretsiz Deneme • Yıllık Sürüm • Tüm CNC Post İşlemcileri Dahil';
+  if (plan === 'premium') return '3 Gün Ücretsiz Deneme • Aylık Sürüm • Tüm CNC Post İşlemcileri Dahil';
+  return '3 Gün Ücretsiz Deneme • Aylık Sürüm';
 }

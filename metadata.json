@@ -1,6 +1,6 @@
 {
-  "name": "MobilyaPlan - AI CAD/CAM",
-  "description": "Yapay Zeka Destekli Bulut Tabanlı Mobilya CAD/CAM Tasarım ve Üretim Yazılımı",
+  "name": "MobilyaPlan - Cloud CAD/CAM",
+  "description": "Bulut Tabanlı 3D Parametrik Mobilya CAD/CAM, Nesting ve CNC Üretim Yazılımı",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

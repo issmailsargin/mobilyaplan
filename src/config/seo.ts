@@ -1,5 +1,5 @@
 import { translations } from '../i18n/translations';
-import { MARKETING_URL } from './urls';
+import { MARKETING_URL, SITE_ORIGIN } from './urls';
 
 export type Locale = 'tr' | 'en';
 
@@ -18,7 +18,7 @@ export const SEO = {
     brandName: 'MobilyaPlan',
     title: 'Mobilya Çizim Programı | 3D Dolap, Nesting ve CNC | MobilyaPlan',
     description:
-      'Yeni nesil 3D mobilya çizim programı. Marangoz ve atölyeler için bulut tabanlı dolap tasarımı, akıllı nesting, CNC G-Code ve saniyeler içinde fotogerçekçi render. 3 gün ücretsiz deneyin.',
+      'Marangozlar ve CNC atölyeleri için bulut tabanlı 3D parametrik mobilya CAD/CAM programı. Dolap tasarımı, akıllı nesting, CNC G-Code ve 3D görselleştirme. 3 gün ücretsiz deneyin.',
     canonical: MARKETING_URL.tr,
     path: LOCALE_PATH.tr,
   },
@@ -27,11 +27,11 @@ export const SEO = {
     htmlLang: 'en',
     ogLocale: 'en_US',
     ogLocaleAlternate: 'tr_TR',
-    siteName: 'FurnitureDraw',
-    brandName: 'FurnitureDraw',
-    title: 'Cloud Furniture CAD for Cabinets, Nesting & CNC | FurnitureDraw',
+    siteName: 'MobilyaPlan',
+    brandName: 'MobilyaPlan',
+    title: 'Cloud Furniture CAD for Cabinets, Nesting & CNC | MobilyaPlan',
     description:
-      'Next-gen 3D furniture design tool. Cloud cabinet CAD, smart nesting, CNC G-code export, and photorealistic renders in seconds. Start a 3-day free trial — no credit card.',
+      '3D parametric furniture CAD/CAM software for workshops and cabinetmakers. Cloud cabinet design, smart sheet nesting, CNC G-code export, and photorealistic 3D previews. Start a 3-day free trial.',
     canonical: MARKETING_URL.en,
     path: LOCALE_PATH.en,
   },
@@ -66,8 +66,8 @@ export function getJsonLd(lang: Locale) {
           priceCurrency: 'TRY',
           description:
             lang === 'tr'
-              ? '3 gün sınırsız ücretsiz deneme. Kredi kartı gerekmez.'
-              : '3-day unlimited free trial. No credit card required.',
+              ? '3 gün ücretsiz deneme süresi dahildir.'
+              : 'Includes a 3-day free trial.',
         },
         featureList: t.comparison.highlights.map((item) => item.title),
         publisher: { '@id': orgId },
@@ -77,14 +77,14 @@ export function getJsonLd(lang: Locale) {
         '@id': orgId,
         name: seo.brandName,
         url: seo.canonical,
-        logo: `${seo.canonical.replace(/\/$/, '')}/logo.svg`,
+        logo: `${SITE_ORIGIN}/logo.svg`,
         sameAs: [
-          lang === 'tr' ? MARKETING_URL.en.replace(/\/$/, '') : MARKETING_URL.tr.replace(/\/$/, ''),
           'https://www.youtube.com/@mobilyaplan',
           'https://www.facebook.com/MobilyaPlan/',
         ],
         contactPoint: {
           '@type': 'ContactPoint',
+          email: 'sarginlar@gmail.com',
           telephone: '+90-532-715-33-56',
           contactType: 'customer service',
           availableLanguage: ['Turkish', 'English'],

@@ -1,13 +1,12 @@
 import type { APIRoute } from 'astro';
-import { MARKETING_URL } from '../config/urls';
+import { SITE_ORIGIN } from '../config/urls';
 
 export const GET: APIRoute = () => {
   const body = [
     'User-agent: *',
     'Allow: /',
     '',
-    `Sitemap: ${MARKETING_URL.tr}sitemap.xml`,
-    `Sitemap: ${MARKETING_URL.en}sitemap.xml`,
+    `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
     '',
   ].join('\n');
 

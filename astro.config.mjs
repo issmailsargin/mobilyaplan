@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  site: 'https://www.mobilyaplan.com',
+  site: 'https://mobilyaplan.app',
   output: 'static',
   trailingSlash: 'never',
   integrations: [react()],

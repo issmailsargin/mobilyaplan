@@ -70,9 +70,9 @@ export const FEATURES_LIST = [
   {
     id: 'ai-render',
     icon: 'fa-wand-magic-sparkles',
-    title: 'AI İle 4K Render Simülasyonu',
+    title: 'Bulut 4K 3D Render',
     badge: 'Fotogerçekçi Müşteri Sunumu',
-    description: 'Tek tıkla yapay zeka destekli, fotogerçekçi müşteri sunum görselleri oluşturun. Müşterilerinize mekan tasarımını saniyeler içinde sunun.',
+    description: '3D dolap modelinizden tek tıkla fotogerçekçi müşteri sunum görselleri oluşturun. Müşterilerinize mekan tasarımını saniyeler içinde sunun.',
     color: 'from-zinc-800 to-zinc-900',
     borderColor: 'border-zinc-800'
   },
@@ -119,7 +119,7 @@ export const TESTIMONIALS_LIST = [
     name: 'Mehmet Kaplan',
     role: 'Kaplan Mutfak & Mimarlık',
     location: 'İstanbul / Ümraniye',
-    comment: 'Sahada müşteri yanında tablet üzerinden 5 dakikada 3D mutfak çizip AI render simülasyonu alıyorum. Müşteri daha sunum bitmeden siparişi onaylıyor.',
+    comment: 'Sahada müşteri yanında tablet üzerinden 5 dakikada 3D mutfak çizip 3D render simülasyonu alıyorum. Müşteri daha sunum bitmeden siparişi onaylıyor.',
     rating: 5,
     badge: '5 Dakikada Satış Kapatma',
     avatarText: 'MK'
@@ -155,9 +155,9 @@ export const COMPARISON_DATA: ComparisonRow[] = [
     advantage: 'Yerinde Anında Teklif'
   },
   {
-    criterion: 'Entegrasyon & AI Render',
+    criterion: 'Entegrasyon & 3D Render',
     traditional: 'Tasarım, render ve CNC için 3-4 farklı program gerekir.',
-    mobilyaPlan: 'Tasarım, AI Render, Akıllı Nesting ve CNC G-Code tek sistemde.',
+    mobilyaPlan: 'Tasarım, 3D Render, Akıllı Nesting ve CNC G-Code tek sistemde.',
     advantage: 'Hepsi Bir Arada Platform'
   }
 ];
@@ -188,7 +188,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       '3D Tasarım & Hızlı Müşteri Sunum Ekranı',
       'Net Ölçülendirme & Parça Kesim Listesi',
       'Sürükle-Bırak Hazır Modül Kütüphanesi',
-      'Sesli & Yazılı AI Tasarım Asistanı',
+      'Hızlı Ölçü Komutuyla Parametrik Dolap Oluşturma',
       'Sınırsız Proje Kaydetme & İçi Dışı Görselleme'
     ]
   },
@@ -236,13 +236,13 @@ export const FAQS = [
   },
   {
     category: 'ai',
-    q: 'AI 4K Render özelliği için güçlü ekran kartı (GPU) gerekir mi?',
-    a: 'Hayır! Tüm yapay zeka render hesaplamaları MobilyaPlan bulut sunucularında saniyeler içinde tamamlanır. Standart bir ofis laptopu veya akıllı telefonunuzdan bile müşterinize 10 saniyede fotogerçekçi 4K yaşam alanı sunumu yapabilirsiniz.'
+    q: 'Bulut 4K 3D Render özelliği için güçlü ekran kartı (GPU) gerekir mi?',
+    a: 'Hayır! Tüm 3D render hesaplamaları MobilyaPlan bulut sunucularında saniyeler içinde tamamlanır. Standart bir ofis laptopu veya akıllı telefonunuzdan bile müşterinize 10 saniyede fotogerçekçi 4K yaşam alanı sunumu yapabilirsiniz.'
   },
   {
     category: 'fiyat',
-    q: 'Ücretsiz deneme süresince kredi kartı gerekiyor mu?',
-    a: 'Kesinlikle hayır! 3 günlük ücretsiz denemenizi hiçbir kredi kartı bilgisi girmeden anında başlatabilir, tüm 3D çizim, Nesting ve G-Code özelliklerini kendi projelerinizde test edebilirsiniz.'
+    q: '3 günlük ücretsiz deneme nasıl çalışır?',
+    a: 'Tarayıcıdan hesabınızı oluşturup uygulamayı 3 gün ücretsiz deneyebilirsiniz. Paddle üzerinden Standart veya CNC Sürümü aboneliği başlattığınızda da 3 günlük ücretsiz deneme süresi tanımlanır; deneme bitmeden iptal ederseniz ücret alınmaz.'
   },
   {
     category: 'fiyat',

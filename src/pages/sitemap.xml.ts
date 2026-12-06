@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { legalPath, type Locale } from '../content/legal';
-import { MARKETING_URL } from '../config/urls';
+import { MARKETING_URL, SITE_ORIGIN } from '../config/urls';
 
 export const GET: APIRoute = () => {
   const lastmod = new Date().toISOString().slice(0, 10);
@@ -18,10 +18,10 @@ export const GET: APIRoute = () => {
   </url>
   ${(['tr', 'en'] as Locale[]).flatMap((lang) =>
     (['terms', 'privacy', 'refund'] as const).map((slug) => {
-      const base = MARKETING_URL[lang].replace(/\/$/, '');
+      const base = SITE_ORIGIN;
       const path = legalPath(lang, slug);
       const alternate = legalPath(lang === 'tr' ? 'en' : 'tr', slug);
-      const alternateBase = MARKETING_URL[lang === 'tr' ? 'en' : 'tr'].replace(/\/$/, '');
+      const alternateBase = SITE_ORIGIN;
       return `  <url>
     <loc>${base}${path}</loc>
     <lastmod>${lastmod}</lastmod>

@@ -1,11 +1,13 @@
+export const SITE_ORIGIN = 'https://mobilyaplan.app';
+
 export const MARKETING_URL = {
-  tr: 'https://www.mobilyaplan.com/',
-  en: 'https://www.furnituredraw.com/',
+  tr: `${SITE_ORIGIN}/`,
+  en: `${SITE_ORIGIN}/en`,
 } as const;
 
 export const PRODUCT_URL = {
   tr: 'https://prod.mobilyaplan.app/',
-  en: 'https://apps.furnituredraw.com/',
+  en: 'https://prod.mobilyaplan.app/',
 } as const;
 
 export function getProductUrl(lang: 'tr' | 'en') {
@@ -40,9 +42,5 @@ export function resolveBrandHomeUrl(lang: 'tr' | 'en', hostname?: string): strin
     return `https://www.stg.furnituredraw.com${path}`;
   }
 
-  if (host === 'mobilyaplan.app' || host === 'www.mobilyaplan.app' || lang === 'tr') {
-    return `https://mobilyaplan.app${path}`;
-  }
-
-  return `https://www.furnituredraw.com${path}`;
+  return `${SITE_ORIGIN}${path}`;
 }

@@ -11,7 +11,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = () => {
   const { t, language, getWhatsAppUrl } = useLanguage();
   const isTr = language === 'tr';
-  const brandDomain = isTr ? 'mobilyaplan.com' : 'furnituredraw.com';
+  const brandDomain = 'mobilyaplan.app';
   const brandUrl = getProductUrl(language);
   const legalLinks = legalNav(language);
 
@@ -28,11 +28,7 @@ export const Footer: React.FC<FooterProps> = () => {
               <MobilyaPlanLogo className="w-10 h-10 group-hover:scale-105 transition-transform duration-200" />
               <div>
                 <span className="text-xl font-extrabold tracking-tight text-white font-mono">
-                  {isTr ? (
-                    <>Mobilya<span className="text-zinc-400">Plan</span></>
-                  ) : (
-                    <>Furniture<span className="text-zinc-400">Draw</span></>
-                  )}
+                  Mobilya<span className="text-zinc-400">Plan</span>
                 </span>
                 <p className="text-xs text-zinc-500 font-mono">{t.common.brandSubtitle}</p>
               </div>
@@ -44,6 +40,12 @@ export const Footer: React.FC<FooterProps> = () => {
 
             <div className="pt-1 space-y-1 text-xs text-zinc-400 font-mono">
               <p><strong className="text-zinc-300">Web:</strong> {brandDomain}</p>
+              <p>
+                <strong className="text-zinc-300">{isTr ? 'E-posta' : 'Email'}:</strong>{' '}
+                <a href="mailto:sarginlar@gmail.com" className="hover:text-white underline-offset-2 hover:underline">
+                  sarginlar@gmail.com
+                </a>
+              </p>
               <p><strong className="text-zinc-300">{t.common.whatsappSupport}:</strong> +90 532 715 33 56</p>
             </div>
 

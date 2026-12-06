@@ -1,6 +1,7 @@
 ---
 import '../../index.css';
 import { legalDocument, legalNav, legalPath, type LegalSlug, type Locale } from '../../content/legal';
+import { SITE_ORIGIN } from '../../config/urls';
 
 interface Props {
   lang: Locale;
@@ -24,9 +25,9 @@ const otherLabel = lang === 'en' ? 'Türkçe' : 'English';
     <title>{document.title} | MobilyaPlan</title>
     <meta name="description" content={`${document.title}. RIFAT SARGIN, MobilyaPlan.`} />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href={document.path} />
-    <link rel="alternate" hreflang={lang} href={document.path} />
-    <link rel="alternate" hreflang={otherLang} href={otherHref} />
+    <link rel="canonical" href={`${SITE_ORIGIN}${document.path}`} />
+    <link rel="alternate" hreflang={lang} href={`${SITE_ORIGIN}${document.path}`} />
+    <link rel="alternate" hreflang={otherLang} href={`${SITE_ORIGIN}${otherHref}`} />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

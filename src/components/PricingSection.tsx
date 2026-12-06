@@ -10,15 +10,21 @@ interface PricingSectionProps {
 
 function planAssurance(plan: 'standart' | 'premium', cycle: CycleKey, isTr: boolean): string {
   if (plan === 'premium' && cycle === 'annual') {
-    return isTr ? 'Yıllık Sürüm • Tüm CNC Post İşlemcileri Dahil' : 'Annual Edition • All CNC Post Processors Included';
+    return isTr
+      ? '3 Gün Ücretsiz Deneme • Yıllık Sürüm • Tüm CNC Post İşlemcileri Dahil'
+      : '3-Day Free Trial • Annual Edition • All CNC Post Processors Included';
   }
   if (plan === 'premium') {
-    return isTr ? 'Aylık Sürüm • Tüm CNC Post İşlemcileri Dahil' : 'Monthly Edition • All CNC Post Processors Included';
+    return isTr
+      ? '3 Gün Ücretsiz Deneme • Aylık Sürüm • Tüm CNC Post İşlemcileri Dahil'
+      : '3-Day Free Trial • Monthly Edition • All CNC Post Processors Included';
   }
   if (cycle === 'annual') {
-    return isTr ? 'Yıllık Sürüm • 365 Gün Kesintisiz Erişim' : 'Annual Edition • 365 Days Full Access';
+    return isTr
+      ? '3 Gün Ücretsiz Deneme • Yıllık Sürüm • 365 Gün Kesintisiz Erişim'
+      : '3-Day Free Trial • Annual Edition • 365 Days Full Access';
   }
-  return isTr ? 'Aylık Sürüm' : 'Monthly Edition';
+  return isTr ? '3 Gün Ücretsiz Deneme • Aylık Sürüm' : '3-Day Free Trial • Monthly Edition';
 }
 
 export const PricingSection: React.FC<PricingSectionProps> = () => {
@@ -104,7 +110,7 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
                 <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <h3 className="text-2xl font-black text-zinc-900">{standardPlan.name}</h3>
                   <span className="text-xs font-mono text-zinc-700 uppercase bg-zinc-100 px-2.5 py-1 rounded-lg border border-zinc-200 whitespace-nowrap">
-                    CAD & Render
+                    CAD & 3D
                   </span>
                 </div>
                 <p className="text-xs text-zinc-600 leading-relaxed font-normal">

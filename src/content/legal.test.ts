@@ -14,6 +14,14 @@ test('terms name RIFAT SARGIN as the sole proprietor of MobilyaPlan', () => {
   assert.match(english.text, /MobilyaPlan/);
   assert.match(turkish.text, /tek kişi işletme/);
   assert.match(english.text, /sole proprietor/i);
+  assert.match(turkish.text, /sarginlar@gmail\.com/);
+  assert.match(english.text, /sarginlar@gmail\.com/);
+  assert.match(turkish.text, /CAD\/CAM/);
+  assert.match(english.text, /CAD\/CAM/);
+  assert.match(turkish.text, /3 günlük ücretsiz deneme/);
+  assert.match(english.text, /3-day free trial/i);
+  assert.doesNotMatch(turkish.text, /Katalogda deneme süresi yoktur/);
+  assert.doesNotMatch(english.text, /The catalog has no trial/i);
 });
 
 test('refund page separates cancellation from a Paddle-reviewed refund', () => {
@@ -30,6 +38,10 @@ test('refund page separates cancellation from a Paddle-reviewed refund', () => {
   assert.match(english.text, /paddle\.com\/legal\/refund-policy/);
   assert.doesNotMatch(turkish.text, /14 gün|otomatik iade vardır|deneme/);
   assert.doesNotMatch(english.text, /14 days|money-back|trial/i);
+  assert.match(turkish.text, /sarginlar@gmail\.com/);
+  assert.match(english.text, /sarginlar@gmail\.com/);
+  assert.match(turkish.text, /WhatsApp \+90 532 715 33 56/);
+  assert.match(english.text, /WhatsApp \+90 532 715 33 56/);
 });
 
 test('privacy page names the controller and keeps card data with Paddle', () => {
@@ -42,6 +54,8 @@ test('privacy page names the controller and keeps card data with Paddle', () => 
   assert.match(english.text, /Data controller: RIFAT SARGIN/);
   assert.match(turkish.text, /Kart numarası MobilyaPlan’da saklanmaz/);
   assert.match(english.text, /card number is not stored by MobilyaPlan/i);
+  assert.match(turkish.text, /sarginlar@gmail\.com/);
+  assert.match(english.text, /sarginlar@gmail\.com/);
   assert.match(turkish.text, /WhatsApp \+90 532 715 33 56/);
   assert.match(english.text, /WhatsApp \+90 532 715 33 56/);
 });

@@ -11,8 +11,7 @@ export const MobilyaPlanLogo: React.FC<MobilyaPlanLogoProps> = ({
   className = 'w-10 h-10',
   showText = false,
 }) => {
-  const { language, t } = useLanguage();
-  const isTr = language === 'tr';
+  const { t } = useLanguage();
 
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
@@ -46,29 +45,25 @@ export const MobilyaPlanLogo: React.FC<MobilyaPlanLogoProps> = ({
         {/* Red Banner at the Bottom */}
         <rect x="62" y="276" width="276" height="62" fill="#E50914" />
 
-        {/* Dynamic Brand Text in Red Banner: MobilyaPlan or FurnitureDraw */}
+        {/* Brand Text in Red Banner: MobilyaPlan */}
         <text
           x="200"
           y="318"
           fill="#FFFFFF"
           textAnchor="middle"
-          fontSize={isTr ? "34" : "28"}
+          fontSize="34"
           fontWeight="700"
           fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
           letterSpacing="-0.3px"
         >
-          {isTr ? 'MobilyaPlan' : 'FurnitureDraw'}
+          MobilyaPlan
         </text>
       </svg>
 
       {showText && (
         <div className="flex flex-col text-left">
           <span className="text-lg font-black tracking-tight text-white leading-none">
-            {isTr ? (
-              <>Mobilya<span className="text-zinc-400">Plan</span></>
-            ) : (
-              <>Furniture<span className="text-zinc-400">Draw</span></>
-            )}
+            Mobilya<span className="text-zinc-400">Plan</span>
           </span>
           <span className="text-xs font-mono text-zinc-500 mt-1">{t.common.brandSubtitle}</span>
         </div>
