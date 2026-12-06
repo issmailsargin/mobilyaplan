@@ -1,0 +1,66 @@
+---
+import '../../index.css';
+import { legalDocument, legalNav, legalPath, type LegalSlug, type Locale } from '../../content/legal';
+
+interface Props {
+  lang: Locale;
+  slug: LegalSlug;
+}
+
+const { lang, slug } = Astro.props;
+const document = legalDocument(lang, slug);
+const links = legalNav(lang);
+const home = lang === 'en' ? '/en' : '/';
+const otherLang = lang === 'en' ? 'tr' : 'en';
+const otherHref = legalPath(otherLang, slug);
+const otherLabel = lang === 'en' ? 'Türkçe' : 'English';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{document.title} | MobilyaPlan</title>
+    <meta name="description" content={`${document.title}. RIFAT SARGIN, MobilyaPlan.`} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={document.path} />
+    <link rel="alternate" hreflang={lang} href={document.path} />
+    <link rel="alternate" hreflang={otherLang} href={otherHref} />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-white text-zinc-900 antialiased">
+    <header class="border-b border-zinc-200">
+      <div class="max-w-3xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+        <a href={home} class="font-mono text-sm font-bold tracking-tight">MobilyaPlan</a>
+        <nav class="flex flex-wrap items-center gap-4 text-xs text-zinc-600" aria-label={lang === 'tr' ? 'Yasal' : 'Legal'}>
+          {links.map((link) => (
+            <a href={link.href} class:list={['hover:text-zinc-900', link.href === document.path && 'text-zinc-900 font-semibold']} aria-current={link.href === document.path ? 'page' : undefined}>
+              {link.label}
+            </a>
+          ))}
+          <a href={otherHref} class="hover:text-zinc-900" hreflang={otherLang}>{otherLabel}</a>
+        </nav>
+      </div>
+    </header>
+    <main class="max-w-3xl mx-auto px-4 py-12">
+      <p class="font-mono text-xs uppercase tracking-wider text-zinc-500">RIFAT SARGIN</p>
+      <h1 class="mt-2 text-3xl font-extrabold tracking-tight">{document.title}</h1>
+      <p class="mt-2 text-sm text-zinc-500">{lang === 'tr' ? 'Son güncelleme' : 'Last updated'}: {document.updated}</p>
+      <div class="mt-8 space-y-6">
+        {document.sections.map((section) => (
+          <section>
+            <h2 class="text-lg font-bold">{section.heading}</h2>
+            <p class="mt-2 text-sm leading-relaxed text-zinc-700">{section.body}</p>
+          </section>
+        ))}
+      </div>
+    </main>
+  </body>
+</html>

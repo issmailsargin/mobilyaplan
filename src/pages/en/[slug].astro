@@ -1,0 +1,13 @@
+---
+import LegalDocument from '../../components/legal/LegalDocument.astro';
+import type { LegalSlug } from '../../content/legal';
+
+export function getStaticPaths() {
+  const slugs: LegalSlug[] = ['terms', 'privacy', 'refund'];
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<LegalDocument lang="en" slug={slug as LegalSlug} />
