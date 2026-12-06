@@ -1709,9 +1709,9 @@ export const translations: { tr: TranslationKeys; en: TranslationKeys } = {
         standard: {
           name: 'Standard Edition',
           subtitle: 'For custom cabinetmakers, carpenters, and design ateliers',
-          monthlyPrice: 15,
-          annualPrice: 150,
-          currency: '$',
+          monthlyPrice: 600,
+          annualPrice: 5000,
+          currency: '₺',
           cta: 'Start Standard Edition',
           features: [
             '100% Web-Based (Zero Install, Runs on Any Device)',
@@ -1726,9 +1726,9 @@ export const translations: { tr: TranslationKeys; en: TranslationKeys } = {
         cnc: {
           name: 'CNC Post Processor Edition',
           subtitle: 'For professional cabinet shops, CNC routers, and high-volume factories',
-          monthlyPrice: 60,
-          annualPrice: 600,
-          currency: '$',
+          monthlyPrice: 2000,
+          annualPrice: 20000,
+          currency: '₺',
           cta: 'Try CNC Edition',
           features: [
             'EVERYTHING in Standard Edition',
