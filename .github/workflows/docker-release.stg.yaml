@@ -32,6 +32,7 @@ jobs:
         run: |
           npm ci
           npm test
+          npx astro sync
           npm run lint
 
       - name: Log in to GHCR
