@@ -116,7 +116,7 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
               <div className="space-y-1">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl sm:text-5xl font-black text-zinc-900 tracking-tight">
-                    {(cycle === 'monthly' ? standardPlan.monthlyPrice : standardPlan.annualPrice).toLocaleString()} {standardPlan.currency}
+                    {(cycle === 'monthly' ? standardPlan.monthlyPrice : standardPlan.annualPrice).toLocaleString(isTr ? 'tr-TR' : 'en-US')} {standardPlan.currency}
                   </span>
                   <span className="text-xs font-mono text-zinc-500 font-bold">
                     {period}
@@ -188,7 +188,7 @@ export const PricingSection: React.FC<PricingSectionProps> = () => {
               <div className="space-y-1">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
-                    {(cycle === 'monthly' ? cncPlan.monthlyPrice : cncPlan.annualPrice).toLocaleString()} {cncPlan.currency}
+                    {(cycle === 'monthly' ? cncPlan.monthlyPrice : cncPlan.annualPrice).toLocaleString(isTr ? 'tr-TR' : 'en-US')} {cncPlan.currency}
                   </span>
                   <span className="text-xs font-mono text-zinc-400 font-bold">
                     {period}

@@ -63,7 +63,7 @@ export function getJsonLd(lang: Locale) {
           '@type': 'Offer',
           name: lang === 'tr' ? '3 Gün Ücretsiz Deneme' : '3-Day Free Trial',
           price: '0',
-          priceCurrency: lang === 'tr' ? 'TRY' : 'USD',
+          priceCurrency: 'TRY',
           description:
             lang === 'tr'
               ? '3 gün sınırsız ücretsiz deneme. Kredi kartı gerekmez.'

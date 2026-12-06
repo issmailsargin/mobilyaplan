@@ -9,7 +9,7 @@
     "preview": "astro preview --port 3000 --host",
     "clean": "rm -rf dist .astro",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test src/config/authSession.test.ts src/config/paddleCatalog.test.ts src/config/paddleClient.test.ts src/config/pricingLinks.test.ts src/components/checkout/checkoutState.test.ts src/components/profile/profileState.test.ts src/content/legal.test.ts"
+    "test": "node --import tsx --test src/config/authSession.test.ts src/config/paddleCatalog.test.ts src/config/paddleClient.test.ts src/config/pricingLinks.test.ts src/components/checkout/checkoutState.test.ts src/components/profile/profileState.test.ts src/content/legal.test.ts src/i18n/translations.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",
