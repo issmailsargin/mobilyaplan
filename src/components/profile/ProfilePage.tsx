@@ -8,6 +8,7 @@ import {
 import { getProductUrl, resolveProductUrl } from '../../config/urls';
 import { LanguageProvider } from '../../i18n/LanguageContext';
 import { MobilyaPlanLogo } from '../MobilyaPlanLogo';
+import { ProductWordmark } from '../ProductWordmark';
 import {
   displayNameFromIdentity,
   editionLabel,
@@ -99,15 +100,7 @@ export default function ProfilePage({ lang = 'tr' }: ProfilePageProps) {
           <a href={homeHref} className="flex items-center gap-2.5 min-w-0">
             <MobilyaPlanLogo className="w-8 h-8 shrink-0" />
             <span className="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 truncate">
-              {isTr ? (
-                <>
-                  Mobilya<span className="text-zinc-500">Plan</span>
-                </>
-              ) : (
-                <>
-                  Mobilya<span className="text-zinc-500">Plan</span>
-                </>
-              )}
+              <ProductWordmark />
             </span>
           </a>
 

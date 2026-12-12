@@ -1,5 +1,6 @@
 import React from 'react';
 import { MobilyaPlanLogo } from './MobilyaPlanLogo';
+import { ProductWordmark } from './ProductWordmark';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getProductUrl } from '../config/urls';
 import { legalNav } from '../content/legal';
@@ -28,11 +29,7 @@ export const Footer: React.FC<FooterProps> = () => {
               <MobilyaPlanLogo className="w-10 h-10 group-hover:scale-105 transition-transform duration-200" />
               <div>
                 <span className="text-xl font-extrabold tracking-tight text-white font-mono">
-                  {isTr ? (
-                    <>Mobilya<span className="text-zinc-400">Plan</span></>
-                  ) : (
-                    <>Mobilya<span className="text-zinc-400">Plan</span></>
-                  )}
+                  <ProductWordmark mutedClassName="text-zinc-400" />
                 </span>
                 <p className="text-xs text-zinc-500 font-mono">{t.common.brandSubtitle}</p>
               </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { PRODUCT_NAME, ProductWordmark } from './ProductWordmark';
 
 interface MobilyaPlanLogoProps {
   className?: string;
@@ -56,14 +57,14 @@ export const MobilyaPlanLogo: React.FC<MobilyaPlanLogoProps> = ({
           fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
           letterSpacing="-0.3px"
         >
-          MobilyaPlan
+          {PRODUCT_NAME}
         </text>
       </svg>
 
       {showText && (
         <div className="flex flex-col text-left">
           <span className="text-lg font-black tracking-tight text-white leading-none">
-            Mobilya<span className="text-zinc-400">Plan</span>
+            <ProductWordmark mutedClassName="text-zinc-400" />
           </span>
           <span className="text-xs font-mono text-zinc-500 mt-1">{t.common.brandSubtitle}</span>
         </div>

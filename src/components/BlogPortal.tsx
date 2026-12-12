@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { MobilyaPlanLogo } from './MobilyaPlanLogo';
+import { PRODUCT_NAME, ProductWordmark } from './ProductWordmark';
 import { LanguageToggle } from './LanguageToggle';
 import { getProductUrl } from '../config/urls';
 
@@ -101,11 +102,7 @@ export const BlogPortal: React.FC<BlogPortalProps> = ({
               <MobilyaPlanLogo className="w-8 h-8 group-hover:scale-105 transition-transform" />
               <div>
                 <span className="text-base font-extrabold tracking-tight text-zinc-900">
-                  {isTr ? (
-                    <>Mobilya<span className="text-zinc-500">Plan</span></>
-                  ) : (
-                    <>Mobilya<span className="text-zinc-500">Plan</span></>
-                  )}
+                  <ProductWordmark />
                 </span>
                 <span className="ml-2 text-xs font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-300">
                   BLOG
@@ -650,7 +647,7 @@ export const BlogPortal: React.FC<BlogPortalProps> = ({
           <div className="flex items-center gap-2">
             <MobilyaPlanLogo className="w-6 h-6" />
             <span className="font-bold text-zinc-900">
-              {isTr ? 'MobilyaPlan' : 'MobilyaPlan'}
+              {PRODUCT_NAME}
             </span>
             <span>• {t.footer.copyright}</span>
           </div>

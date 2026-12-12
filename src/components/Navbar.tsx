@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MobilyaPlanLogo } from './MobilyaPlanLogo';
+import { ProductWordmark } from './ProductWordmark';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageToggle } from './LanguageToggle';
 import {
@@ -139,11 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-base sm:text-xl font-extrabold tracking-tight text-zinc-900 truncate">
-                    {isTr ? (
-                      <>Mobilya<span className="text-zinc-500">Plan</span></>
-                    ) : (
-                      <>Mobilya<span className="text-zinc-500">Plan</span></>
-                    )}
+                    <ProductWordmark />
                   </span>
                   <span className="hidden sm:inline-flex text-[11px] font-mono font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-300 shrink-0">
                     WEB CAD
@@ -316,11 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <MobilyaPlanLogo className="w-9 h-9" />
                   <div>
                     <span className="text-lg font-extrabold text-zinc-900">
-                      {isTr ? (
-                        <>Mobilya<span className="text-zinc-500">Plan</span></>
-                      ) : (
-                        <>Mobilya<span className="text-zinc-500">Plan</span></>
-                      )}
+                      <ProductWordmark />
                     </span>
                     <p className="text-xs text-zinc-500 font-mono">{t.common.brandSubtitle}</p>
                   </div>
