@@ -449,7 +449,7 @@ export const WorkshopGallerySection: React.FC<WorkshopGallerySectionProps> = ({ 
             {/* Video Modal Footer */}
             <div className="p-4 sm:p-5 bg-zinc-900 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
               <span className="text-xs text-zinc-400 font-mono">
-                {isTr ? 'MobilyaPlan Resmi YouTube Kanalı (@mobilyaplan)' : 'FurnitureDraw Official YouTube Channel (@mobilyaplan)'}
+                {isTr ? 'MobilyaPlan Resmi YouTube Kanalı (@mobilyaplan)' : 'MobilyaPlan Official YouTube Channel (@mobilyaplan)'}
               </span>
 
               <div className="flex items-center gap-3 w-full sm:w-auto">

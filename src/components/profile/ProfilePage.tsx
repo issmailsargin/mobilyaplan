@@ -105,7 +105,7 @@ export default function ProfilePage({ lang = 'tr' }: ProfilePageProps) {
                 </>
               ) : (
                 <>
-                  Furniture<span className="text-zinc-500">Draw</span>
+                  Mobilya<span className="text-zinc-500">Plan</span>
                 </>
               )}
             </span>

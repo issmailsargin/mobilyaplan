@@ -31,7 +31,7 @@ export const Footer: React.FC<FooterProps> = () => {
                   {isTr ? (
                     <>Mobilya<span className="text-zinc-400">Plan</span></>
                   ) : (
-                    <>Furniture<span className="text-zinc-400">Draw</span></>
+                    <>Mobilya<span className="text-zinc-400">Plan</span></>
                   )}
                 </span>
                 <p className="text-xs text-zinc-500 font-mono">{t.common.brandSubtitle}</p>

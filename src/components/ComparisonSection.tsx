@@ -118,7 +118,7 @@ export const ComparisonSection: React.FC<ComparisonSectionProps> = () => {
                   </p>
                 </div>
 
-                {/* Column 3: Modern Brand (MobilyaPlan / FurnitureDraw) */}
+                {/* Column 3: Modern Brand (MobilyaPlan / MobilyaPlan) */}
                 <div className="md:col-span-5 p-4 sm:p-5 md:border-l border-zinc-200 bg-emerald-50/30 flex items-start gap-3">
                   <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs shadow-xs">
                     <i className="fa-solid fa-check"></i>

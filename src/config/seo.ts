@@ -27,9 +27,9 @@ export const SEO = {
     htmlLang: 'en',
     ogLocale: 'en_US',
     ogLocaleAlternate: 'tr_TR',
-    siteName: 'FurnitureDraw',
-    brandName: 'FurnitureDraw',
-    title: 'Cloud Furniture CAD for Cabinets, Nesting & CNC | FurnitureDraw',
+    siteName: 'MobilyaPlan',
+    brandName: 'MobilyaPlan',
+    title: 'Cloud Furniture CAD for Cabinets, Nesting & CNC | MobilyaPlan',
     description:
       'Next-gen 3D furniture design tool. Cloud cabinet CAD, smart nesting, CNC G-code export, and photorealistic renders in seconds. Start a 3-day free trial — no credit card.',
     canonical: MARKETING_URL.en,

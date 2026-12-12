@@ -72,7 +72,7 @@ export default function App({ language }: AppProps) {
               onOpenVideoModal={() => setIsVideoModalOpen(true)}
             />
 
-            {/* 2. Global Value Proposition: Heavy Desktop CAD vs FurnitureDraw / MobilyaPlan */}
+            {/* 2. Global Value Proposition: Heavy Desktop CAD vs MobilyaPlan / MobilyaPlan */}
             <ComparisonSection
               onOpenTrialModal={() => setIsTrialModalOpen(true)}
             />

@@ -33,7 +33,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode; initialLang
     const defaultMsg =
       language === 'tr'
         ? 'Merhaba, MobilyaPlan hakkında bilgi ve demo istiyorum.'
-        : 'Hello! I would like to get more information about FurnitureDraw.';
+        : 'Hello! I would like to get more information about MobilyaPlan.';
     const msg = customMsg || defaultMsg;
     return `https://wa.me/905327153356?text=${encodeURIComponent(msg)}`;
   };

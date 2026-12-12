@@ -142,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {isTr ? (
                       <>Mobilya<span className="text-zinc-500">Plan</span></>
                     ) : (
-                      <>Furniture<span className="text-zinc-500">Draw</span></>
+                      <>Mobilya<span className="text-zinc-500">Plan</span></>
                     )}
                   </span>
                   <span className="hidden sm:inline-flex text-[11px] font-mono font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-300 shrink-0">
@@ -319,7 +319,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       {isTr ? (
                         <>Mobilya<span className="text-zinc-500">Plan</span></>
                       ) : (
-                        <>Furniture<span className="text-zinc-500">Draw</span></>
+                        <>Mobilya<span className="text-zinc-500">Plan</span></>
                       )}
                     </span>
                     <p className="text-xs text-zinc-500 font-mono">{t.common.brandSubtitle}</p>
