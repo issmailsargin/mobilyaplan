@@ -129,35 +129,35 @@ export const Navbar: React.FC<NavbarProps> = ({
         className={`fixed top-0 inset-x-0 z-40 w-full transition-all duration-300 ${
           isScrolled
             ? 'bg-white/95 backdrop-blur-md border-b border-zinc-200/90 py-2.5 sm:py-3 shadow-md'
-            : 'bg-white/80 backdrop-blur-sm border-b border-zinc-200/60 py-3 sm:py-4'}
+            : 'bg-white/80 backdrop-blur-sm border-b border-zinc-200/60 py-3 sm:py-4'
         }`}
       >
         <div className="max-w-[90rem] mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 xl:gap-6 min-w-0">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 min-[1440px]:gap-6 min-w-0">
             {/* Dynamic Brand Logo */}
-            <a href={homeUrl} className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+            <a href={homeUrl} className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0">
               <MobilyaPlanLogo className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 group-hover:scale-105 transition-transform duration-200" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-base sm:text-xl font-extrabold tracking-tight text-zinc-900 truncate">
+                  <span className="text-base sm:text-xl font-extrabold tracking-tight text-zinc-900 whitespace-nowrap">
                     <ProductWordmark />
                   </span>
                   <span className="hidden sm:inline-flex text-[11px] font-mono font-bold uppercase tracking-widest px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-300 shrink-0">
                     WEB CAD
                   </span>
                 </div>
-                <p className="text-[12px] text-zinc-500 font-mono hidden sm:block">{t.common.brandSubtitle}</p>
+                <p className="text-[12px] text-zinc-500 font-mono hidden sm:block whitespace-nowrap">{t.common.brandSubtitle}</p>
               </div>
             </a>
 
-            {/* Quick Links for Desktop */}
-            <nav className="hidden xl:flex flex-1 justify-center min-w-0 px-4">
-              <div className="inline-flex items-center gap-2 2xl:gap-2.5 bg-zinc-100 p-1.5 rounded-full border border-zinc-200">
+            {/* Full pill only fits once the 14-inch row has room. Below that the menu holds the links. */}
+            <nav className="hidden min-[1440px]:flex flex-1 justify-center min-w-0 overflow-hidden px-4">
+              <div className="inline-flex items-center gap-1 bg-zinc-100 p-1.5 rounded-full border border-zinc-200">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
-                  className="px-4 py-2 text-[12px] font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-full transition-all duration-200 whitespace-nowrap shadow-none hover:shadow-xs"
+                  className="px-3 py-2 text-[12px] font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-full transition-all duration-200 whitespace-nowrap shadow-none hover:shadow-xs"
                 >
                   {link.name}
                 </a>
@@ -166,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Right Side Controls */}
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Language Switcher Button (TR / EN) */}
               <LanguageToggle variant="compact" />
 
@@ -261,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {authChecked ? (
                     <a
                       href={loginUrl}
-                      className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 px-3.5 py-2.5 text-xs font-bold text-zinc-900 whitespace-nowrap"
+                      className="hidden lg:inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white hover:bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-900 whitespace-nowrap"
                     >
                       <i className="fa-brands fa-google text-xs"></i>
                       <span>{isTr ? 'Giriş Yap' : 'Sign in'}</span>
@@ -272,7 +272,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     href={appUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden md:flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap"
+                    className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span>{t.common.startTrialBtn}</span>
                     <i className="fa-solid fa-arrow-right text-xs"></i>
@@ -283,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Hamburger Menu Button */}
               <button
                 onClick={() => setIsMenuOpen(true)}
-                className="flex xl:hidden items-center justify-center gap-2 w-10 h-10 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold transition-all shadow-xs cursor-pointer border border-zinc-300"
+                className="flex min-[1440px]:hidden items-center justify-center gap-2 w-10 h-10 sm:w-auto sm:h-auto sm:px-3.5 sm:py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold transition-all shadow-xs cursor-pointer border border-zinc-300"
                 aria-label={t.common.menu}
               >
                 <i className="fa-solid fa-bars text-sm text-zinc-800"></i>
